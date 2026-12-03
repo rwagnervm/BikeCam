@@ -10,8 +10,10 @@ altitude, inclinação %, ganho de elevação, perfil de elevação e relógio.
 - **BikeCam Overlay** (`apps/overlay`, Android): desenha o OSD sobre o vídeo de uma GoPro (lista e
   baixa os vídeos pelo Wi-Fi dela) ou de outra câmera, a partir da trilha de um passeio do Strava ou de
   um arquivo FIT/TCX/GPX.
-- Em preparo ([docs/plano-divisao.md](docs/plano-divisao.md)): **GoProBike** (celular e relógio Wear OS:
-  hora, iniciar/parar, HiLight, bateria e cartão da GoPro) e **BikeCamOverlayPC** (o Overlay no
+- **GoProBike** (`apps/goprobike` no celular e `apps/goprobike-wear` no relógio Wear OS): controle
+  remoto da GoPro, que acerta a hora dela, inicia/para a gravação com vibração, marca HiLight e mostra
+  bateria, cartão e tempo de vídeo restante.
+- Em preparo ([docs/plano-divisao.md](docs/plano-divisao.md)): **BikeCamOverlayPC** (o Overlay no
   computador, com FFmpeg acelerado pela GPU).
 
 ## Exemplos
@@ -26,14 +28,16 @@ altitude, mini-mapa, FC, cadência, distância, velocidade GPS (Global Positioni
 ## Instalação
 Baixe o APK (Android Package) da [última release](https://github.com/rwagnervm/BikeCam/releases/latest)
 e abra no celular (permita “instalar apps desconhecidos” para o navegador ou gerenciador de arquivos).
-Os dois apps podem ficar instalados juntos. Requer Android 8.0+.
+Os apps podem ficar instalados juntos. Requer Android 8.0+ (o GoProBike do relógio, Wear OS 3+).
 
 ## Build
 ```bash
-./gradlew assembleDebug          # os dois APKs
+./gradlew assembleDebug          # todos os APKs
 ./gradlew test                   # todos os testes: apps (parsers BLE (Bluetooth Low Energy)) e módulos core/
 adb install -r apps/bikecam/build/outputs/apk/debug/bikecam-debug.apk
 adb install -r apps/overlay/build/outputs/apk/debug/overlay-debug.apk
+adb install -r apps/goprobike/build/outputs/apk/debug/goprobike-debug.apk
+adb -s <relógio> install -r apps/goprobike-wear/build/outputs/apk/debug/goprobike-wear-debug.apk
 ```
 Requer Android 8.0+ (minSdk 26). Para testar sem sensores: Ajustes → "Dados simulados".
 
@@ -49,6 +53,7 @@ computador, e bibliotecas Android usadas pelos apps (ver [docs/plano-divisao.md]
 | `core/track` | leitura/escrita FIT, GPX, TCX e Strava; contas da telemetria |
 | `core/gopro` | protocolo Open GoPro (BLE e HTTP), capítulos e vídeos da câmera |
 | `core/gopro-android` | GoPro pelo Bluetooth (comandos, hora, status), Wi-Fi da câmera e liveview (biblioteca Android) |
+| `core/gopro-remote` | controle remoto do GoProBike: câmera salva, serviço que mantém a conexão, vibração (biblioteca Android) |
 | `core/video` | metadados MP4/GPMF, sincronia vídeo × trilha, linha do tempo da renderização |
 
 ## BikeCam: como funciona
@@ -141,6 +146,25 @@ BikeCam Overlay. Eles e os tokens ficam cifrados (Android Keystore) só no celul
 segredo. Para compilar um APK pessoal já configurado, ponha `strava.clientId` e `strava.clientSecret` no
 `local.properties` (fora do git): só o build de debug os leva, então não publique esse APK. As trilhas baixadas ficam só na memória, porque as regras da API limitam guardar os dados;
 confira essas regras antes de publicar um vídeo com dados vindos de lá.
+
+## GoProBike
+Controle remoto da GoPro (HERO9 ou mais nova) pelo Bluetooth, no celular ou no relógio (Galaxy Watch4 ou
+mais novo, Wear OS 3+). O app do relógio funciona sozinho, sem o do celular.
+- **Parear** (uma vez em cada aparelho): na GoPro, Preferências → Conexões → Conectar dispositivo → GoPro
+  Quik; no app, escolher a câmera na lista.
+- **Ao abrir**, o app conecta à câmera salva e acerta o relógio dela pelo do aparelho, na virada do segundo.
+- **Gravar/Parar**: a tecla grande. Quando a câmera confirma, o aparelho vibra: uma vibração longa ao
+  começar e duas curtas ao parar; três rápidas se a câmera recusar. Durante a gravação a tecla mostra o
+  tempo gravado, e o **HiLight** marca o momento no vídeo (uma vibração curta).
+- **Estado**: bateria, situação do cartão, espaço livre e quanto vídeo ainda cabe; avisos de
+  superaquecimento e de frio.
+- **Tela apagada**: um serviço em primeiro plano mantém a conexão, com notificação com Gravar/Parar,
+  HiLight e Liberar. No relógio ela vira uma Ongoing Activity, com o cronômetro da gravação na face do
+  relógio.
+- **Liberar câmera**: a GoPro aceita uma conexão Bluetooth por vez. Liberar no celular deixa o relógio
+  conectar, e vice-versa.
+- **Prévia ao vivo** (só no celular): imagem da câmera pelo Wi-Fi dela, para enquadrar. Até a HERO11 a
+  câmera não grava com a prévia ligada, então ela é fechada ao começar a gravar.
 
 ## Arquivos gerados
 - `Movies/BikeCam/ride_AAAAMMDD_HHMMSS.mp4` (BikeCam: H.264, com OSD); em partes: `ride_…_02.mp4`, `_03`…

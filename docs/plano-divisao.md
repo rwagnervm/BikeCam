@@ -155,9 +155,29 @@ Plano original:
 **Pronto quando:** os dois apps estão instalados lado a lado e cada fluxo foi conferido no
 celular: gravação pelo celular; e lista da GoPro → download → Strava → renderização.
 
-### Fase 4: GoProBike (celular e relógio)
+### Fase 4: GoProBike (celular e relógio) ✅ (02/12/2026, falta testar com a GoPro e o relógio)
 
-Funções, iguais nos dois:
+Feito:
+- `core/gopro`: status 6 (superaquecendo), 33 (cartão, int8 com sinal), 35 (segundos de vídeo
+  restantes), 54 (KB livres, uint64) e 85 (fria demais), conferidos no SDK Python oficial do Open GoPro;
+  `SdCardStatus` e `GoProFormat` (tempos e espaço), com testes. O status 13 (segundos gravados) e o 70
+  (bateria) já eram lidos. Os outros apps passam a receber esses status também, sem mudar nada neles.
+- `core/gopro-remote` (biblioteca Android): `GoProRemote` (câmera salva, conectar/liberar,
+  gravar/parar e HiLight com vibração) e `GoProRemoteService`. O serviço fica em primeiro plano como
+  `connectedDevice`, com wake lock parcial para o keep alive de 3 s, e mostra uma notificação com
+  Gravar/Parar, HiLight e Liberar. O app pode acrescentar algo à notificação pelo `GoProRemoteHost`.
+- `apps/goprobike` (`com.bikecam.goprobike`, 0.3.0): tecla grande, estado, prévia ao vivo e escolha
+  da câmera.
+- `apps/goprobike-wear` (mesmo pacote, minSdk 30): Compose for Wear OS Material 3 1.5.6 e Ongoing
+  Activity (`wear-ongoing` 1.0.0) com o cronômetro da gravação. Sem Wi-Fi: o manifesto remove essas
+  permissões.
+- Conferido no emulador Wear OS 6 (redondo grande): a tela de busca, a tela principal com uma câmera
+  salva, o serviço em primeiro plano `connectedDevice`, a Ongoing Activity na notificação, e o "Liberar
+  câmera", que encerra o serviço. O app do celular só foi instalado, porque o celular estava bloqueado.
+- Os dois apps conectam ao abrir. Escolheu-se isso porque abrir o app já é querer usar a câmera, e o
+  "Liberar câmera" passa a conexão para o outro aparelho.
+
+Plano original. Funções, iguais nos dois:
 - Parear a GoPro.
 - Acertar a hora ao conectar (com a correção da Fase 1).
 - Iniciar e parar a gravação com vibração ao confirmar, e mostrar o tempo gravado.

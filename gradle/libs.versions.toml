@@ -15,6 +15,8 @@ garminFit = "21.214.0"
 media3 = "1.11.1"
 junit = "4.13.2"
 json = "20240303"
+wearCompose = "1.5.6"
+wearOngoing = "1.0.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -47,6 +49,9 @@ nordic-ble = { module = "no.nordicsemi.android:ble", version.ref = "nordicBle" }
 garmin-fit = { module = "com.garmin:fit", version.ref = "garminFit" }
 json = { module = "org.json:json", version.ref = "json" }
 junit = { module = "junit:junit", version.ref = "junit" }
+wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "wearCompose" }
+wear-compose-foundation = { module = "androidx.wear.compose:compose-foundation", version.ref = "wearCompose" }
+wear-ongoing = { module = "androidx.wear:wear-ongoing", version.ref = "wearOngoing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -45,14 +45,33 @@ object GoProProtocol {
     const val QUERY_REGISTER_STATUS = 0x53
     const val QUERY_STATUS_PUSH = 0x93
 
-    // IDs de status
+    // IDs de status (tipos conferidos no SDK Python oficial do Open GoPro)
+    /** Superaquecendo (booleano). */
+    const val STATUS_OVERHEATING = 6
     const val STATUS_BUSY = 8
     const val STATUS_ENCODING = 10
+
+    /** Segundos do vídeo em gravação (int32); 0 fora da gravação. */
     const val STATUS_VIDEO_PROGRESS = 13
+
+    /** Situação do cartão (int8, ver [SdCardStatus]). */
+    const val STATUS_PRIMARY_STORAGE = 33
+
+    /** Segundos de vídeo que ainda cabem no cartão com os ajustes atuais (uint32). */
+    const val STATUS_REMAINING_VIDEO_SECONDS = 35
+
+    /** Espaço livre no cartão em KB (uint64). */
+    const val STATUS_SD_REMAINING_KB = 54
     const val STATUS_BATTERY_PERCENT = 70
 
+    /** Fria demais para continuar gravando (booleano). */
+    const val STATUS_COLD = 85
+
     /** Status acompanhados durante a conexão. */
-    val WATCHED_STATUSES = intArrayOf(STATUS_BUSY, STATUS_ENCODING, STATUS_VIDEO_PROGRESS, STATUS_BATTERY_PERCENT)
+    val WATCHED_STATUSES = intArrayOf(
+        STATUS_OVERHEATING, STATUS_BUSY, STATUS_ENCODING, STATUS_VIDEO_PROGRESS, STATUS_PRIMARY_STORAGE,
+        STATUS_REMAINING_VIDEO_SECONDS, STATUS_SD_REMAINING_KB, STATUS_BATTERY_PERCENT, STATUS_COLD,
+    )
 
     /** Ajuste 91 (keep alive) = 66: impede a câmera de desligar sozinha enquanto conectada. */
     const val SETTING_KEEP_ALIVE = 91

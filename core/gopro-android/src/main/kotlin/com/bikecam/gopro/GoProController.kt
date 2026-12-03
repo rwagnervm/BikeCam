@@ -38,8 +38,20 @@ data class GoProState(
     val encodingChangedAtMs: Long = 0L,
     /** Segundos do vídeo em gravação, segundo a câmera. */
     val videoSeconds: Int? = null,
+    /** System.currentTimeMillis() em que [videoSeconds] chegou. */
+    val videoSecondsAtMs: Long = 0L,
+    val sdCard: SdCardStatus? = null,
+    /** Segundos de vídeo que ainda cabem no cartão. */
+    val remainingVideoSeconds: Long? = null,
+    val sdRemainingKb: Long? = null,
+    val overheating: Boolean = false,
+    val cold: Boolean = false,
 ) {
     val ready get() = link == LinkState.CONNECTED
+
+    /** Segundos gravados em [nowMs], andando entre um aviso da câmera e outro; null fora da gravação. */
+    fun recordingSeconds(nowMs: Long = System.currentTimeMillis()): Long? =
+        GoProFormat.recordingSeconds(ready && encoding, videoSeconds, videoSecondsAtMs, encodingChangedAtMs, nowMs)
 }
 
 /**
@@ -208,14 +220,22 @@ class GoProController(private val context: Context, private val scope: Coroutine
         val m = GoProProtocol.parseStatusMessage(msg) ?: return
         if (m.queryId !in STATUS_QUERIES || m.result != 0) return
         val v = m.values
+        val now = System.currentTimeMillis()
         _state.update { s ->
             val encoding = v[GoProProtocol.STATUS_ENCODING]?.let { it != 0L } ?: s.encoding
+            val progress = v[GoProProtocol.STATUS_VIDEO_PROGRESS]?.toInt()
             s.copy(
                 batteryPercent = v[GoProProtocol.STATUS_BATTERY_PERCENT]?.toInt() ?: s.batteryPercent,
                 busy = v[GoProProtocol.STATUS_BUSY]?.let { it != 0L } ?: s.busy,
                 encoding = encoding,
-                encodingChangedAtMs = if (encoding != s.encoding) System.currentTimeMillis() else s.encodingChangedAtMs,
-                videoSeconds = v[GoProProtocol.STATUS_VIDEO_PROGRESS]?.toInt() ?: s.videoSeconds,
+                encodingChangedAtMs = if (encoding != s.encoding) now else s.encodingChangedAtMs,
+                videoSeconds = progress ?: s.videoSeconds,
+                videoSecondsAtMs = if (progress != null) now else s.videoSecondsAtMs,
+                sdCard = v[GoProProtocol.STATUS_PRIMARY_STORAGE]?.let(SdCardStatus::fromStatus) ?: s.sdCard,
+                remainingVideoSeconds = v[GoProProtocol.STATUS_REMAINING_VIDEO_SECONDS] ?: s.remainingVideoSeconds,
+                sdRemainingKb = v[GoProProtocol.STATUS_SD_REMAINING_KB] ?: s.sdRemainingKb,
+                overheating = v[GoProProtocol.STATUS_OVERHEATING]?.let { it != 0L } ?: s.overheating,
+                cold = v[GoProProtocol.STATUS_COLD]?.let { it != 0L } ?: s.cold,
             )
         }
     }

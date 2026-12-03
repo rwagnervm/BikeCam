@@ -25,7 +25,7 @@ class GoProProtocolTest {
         assertArrayEquals(bytes(0x03, 0x01, 0x01, 0x00), GoProProtocol.shutter(false))
         assertArrayEquals(bytes(0x01, 0x18), GoProProtocol.hilight())
         assertArrayEquals(bytes(0x03, 0x5B, 0x01, 0x42), GoProProtocol.keepAlive())
-        assertArrayEquals(bytes(0x05, 0x53, 8, 10, 13, 70), GoProProtocol.registerStatuses())
+        assertArrayEquals(bytes(0x0A, 0x53, 6, 8, 10, 13, 33, 35, 54, 70, 85), GoProProtocol.registerStatuses())
         assertArrayEquals(bytes(0x03, 0x17, 0x01, 0x01), GoProProtocol.apControl(true))
         assertArrayEquals(bytes(0x03, 0x17, 0x01, 0x00), GoProProtocol.apControl(false))
         assertEquals("b5f90002-aa8d-11e3-9046-0002a5d5c51b", GoProProtocol.WIFI_AP_SSID.toString())
