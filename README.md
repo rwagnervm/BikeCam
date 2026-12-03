@@ -1,10 +1,18 @@
 # BikeCam
 
-App Android (Kotlin + Jetpack Compose + CameraX) que grava vídeo do guidão da bicicleta com um
-OSD (On Screen Display, informações sobre a imagem) de telemetria queimado nos quadros (velocidade, média, FC (frequência cardíaca), cadência, mini-mapa com a trilha,
-distância, altitude, inclinação %, ganho de elevação, relógio) e salva a trilha bruta em GPX (GPS Exchange Format)/FIT (Flexible and Interoperable Data Transfer)/JSONL (JSON Lines, um objeto por linha).
-Também desenha o mesmo HUD (Head-Up Display, painel de dados sobre a imagem) sobre vídeos de outras câmeras (GoPro, celular) usando a trilha de um
-ciclocomputador (iGPSport, Garmin…).
+Apps para vídeos de pedal com OSD (On Screen Display, informações sobre a imagem) de telemetria:
+velocidade, média, FC (frequência cardíaca), cadência, potência, mini-mapa com a trilha, distância,
+altitude, inclinação %, ganho de elevação, perfil de elevação e relógio.
+
+- **BikeCam** (`apps/bikecam`, Android, Kotlin + Jetpack Compose + CameraX): grava vídeo do guidão
+  com a câmera do celular, com o OSD queimado nos quadros, e salva a trilha bruta em GPX (GPS Exchange
+  Format)/FIT (Flexible and Interoperable Data Transfer)/JSONL (JSON Lines, um objeto por linha).
+- **BikeCam Overlay** (`apps/overlay`, Android): desenha o OSD sobre o vídeo de uma GoPro (lista e
+  baixa os vídeos pelo Wi-Fi dela) ou de outra câmera, a partir da trilha de um passeio do Strava ou de
+  um arquivo FIT/TCX/GPX.
+- Em preparo ([docs/plano-divisao.md](docs/plano-divisao.md)): **GoProBike** (celular e relógio Wear OS:
+  hora, iniciar/parar, HiLight, bateria e cartão da GoPro) e **BikeCamOverlayPC** (o Overlay no
+  computador, com FFmpeg acelerado pela GPU).
 
 ## Exemplos
 
@@ -16,40 +24,67 @@ altitude, mini-mapa, FC, cadência, distância, velocidade GPS (Global Positioni
 ▶️ [Assistir exemplo no YouTube](https://www.youtube.com/watch?v=ljy5OcVNnTk)
 
 ## Instalação
-Baixe o APK (Android Package) `BikeCam-*.apk` da [última release](https://github.com/rwagnervm/BikeCam/releases/latest)
+Baixe o APK (Android Package) da [última release](https://github.com/rwagnervm/BikeCam/releases/latest)
 e abra no celular (permita “instalar apps desconhecidos” para o navegador ou gerenciador de arquivos).
-Requer Android 8.0+ em ARM (arquitetura de processador) 64 bits.
+Os dois apps podem ficar instalados juntos. Requer Android 8.0+.
 
 ## Build
 ```bash
-./gradlew assembleDebug          # APK em app/build/outputs/apk/debug/
-./gradlew testDebugUnitTest      # parsers BLE (Bluetooth Low Energy), velocidade, GPX/TCX (Training Center XML)/FIT, elevação, sincronia, renderização, layout
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug          # os dois APKs
+./gradlew test                   # todos os testes: apps (parsers BLE (Bluetooth Low Energy)) e módulos core/
+adb install -r apps/bikecam/build/outputs/apk/debug/bikecam-debug.apk
+adb install -r apps/overlay/build/outputs/apk/debug/overlay-debug.apk
 ```
-Requer Android 8.0+ (minSdk 26) em ARM 64 bits (`arm64-v8a`). Para testar sem sensores: Ajustes → "Dados simulados".
+Requer Android 8.0+ (minSdk 26). Para testar sem sensores: Ajustes → "Dados simulados".
 
-## Como funciona
+O código compartilhado fica em `core/`: módulos Kotlin/JVM, sem Android, que também servirão ao app de
+computador, e bibliotecas Android usadas pelos apps (ver [docs/plano-divisao.md](docs/plano-divisao.md)):
+
+| Módulo | Conteúdo |
+|---|---|
+| `core/model` | telemetria, pontos da trilha, traçado, perfil de elevação |
+| `core/hud` | layout, mostradores, temas, modelos e desenho do HUD (sobre `HudCanvas`) |
+| `core/hud-android` | `HudCanvas` com `android.graphics`, fonte e tiles do mapa (biblioteca Android) |
+| `core/ui-android` | componentes Compose comuns e editor de layout do HUD (biblioteca Android) |
+| `core/track` | leitura/escrita FIT, GPX, TCX e Strava; contas da telemetria |
+| `core/gopro` | protocolo Open GoPro (BLE e HTTP), capítulos e vídeos da câmera |
+| `core/gopro-android` | GoPro pelo Bluetooth (comandos, hora, status), Wi-Fi da câmera e liveview (biblioteca Android) |
+| `core/video` | metadados MP4/GPMF, sincronia vídeo × trilha, linha do tempo da renderização |
+
+## BikeCam: como funciona
 - **OSD no vídeo**: `OverlayEffect` do CameraX aplicado só ao `VideoCapture`. A telemetria (5 Hz)
   vira um `Picture` em background; o callback por quadro só reproduz a última `Picture` pronta,
   então sensores lentos nunca derrubam quadros (`recording/OsdOverlay.kt`).
 - **HUD na tela**: o preview é limpo e o mesmo `HudRenderer` desenha o HUD por cima em Compose.
-- **Velocidade**: sensor BLE CSC (Cycling Speed and Cadence) se conectado e com dado recente; senão GPS (`telemetry/SpeedSelector.kt`).
+- **Velocidade**: sensor BLE CSC (Cycling Speed and Cadence) se conectado e com dado recente; senão GPS (`SpeedSelector.kt`, em `core/track`).
 - **BLE**: FC (0x180D) e CSC (0x1816), vários sensores ao mesmo tempo, reconexão com backoff
   (`telemetry/ble/BleSensorManager.kt`).
 - **Foreground service** durante a gravação; a tela escurece após 5 s (toque devolve o brilho).
-- **Mini-mapa** (`hud/HudRenderer.kt`, `hud/MapTiles.kt`, `hud/TrackPath.kt`): norte para cima,
-  centrado na posição, ~800 m de lado, com a trilha desde o início da gravação e uma seta no rumo.
-  Fundo com tiles do OpenStreetMap baixados em segundo plano e guardados em cache (até 150 MB);
-  sem internet, mostra só a trilha. Pode ser desligado em Ajustes.
-- **Inclinação e ganho de elevação** (`telemetry/ElevationEstimator.kt`): barômetro (altitude
+- **Mini-mapa** (`HudRenderer.kt` e `TrackPath.kt` em `core/`, `MapTiles.kt` em `core/hud-android`): norte para cima,
+  redondo ou quadrado, centrado na posição, ~600 m de lado, com a trilha desde o início da gravação e uma seta no rumo.
+  Fundo (Ajustes → "Fundo do mini-mapa", nos dois apps): ruas do OpenStreetMap, satélite do MapTiler ou
+  nenhum. Os tiles são baixados em segundo plano e guardados em cache (até 150 MB por fundo); sem internet,
+  o mapa mostra só a trilha. O crédito de cada fonte aparece no mapa enquanto há tiles na tela.
+- **Satélite** (MapTiler, `satellite-v2`: JPEG de 512 px, até 8 cm/pixel em áreas urbanas): precisa de uma
+  chave própria, criada em [cloud.maptiler.com](https://cloud.maptiler.com/account/keys/), em `maptiler.key`
+  no `local.properties` (fora do git); só o build de debug a leva. O plano grátis é para uso não comercial
+  (100 mil pedidos por mês) e os termos pedem o crédito "© MapTiler © OpenStreetMap contributors" visível;
+  vídeos são permitidos em canais de até 100 mil inscritos. A foto fica colorida e um pouco escurecida, e o
+  mapa de ruas, quase sem cor, para a trilha se destacar.
+- **Inclinação e ganho de elevação** (`ElevationEstimator.kt`, em `core/track`): barômetro (altitude
   relativa) calibrado devagar pelo GPS; inclinação = Δaltitude/Δdistância em janela de 40 m,
   combinada por filtro complementar com a variação do pitch do acelerômetro (descontando dv/dt).
   Ganho com histerese de 2 m, só em movimento. Sem barômetro, usa GPS (janela 120 m, histerese 5 m).
-- **Menu** (botão ☰, oculto durante a gravação): Sensores, Editar HUD, Vídeo externo com HUD e
-  Ajustes, cada um com uma descrição e o estado atual, mais atalhos (áudio, botões de volume,
+- **Menu** (botão ☰, oculto durante a gravação): Sensores, Editar HUD e Ajustes, cada um com uma descrição e o estado atual, mais atalhos (áudio, botões de volume,
   confirmação, escurecer a tela).
 - **Editor do HUD** (menu → "Editar HUD"): arrastar para mover, tocar para selecionar, −/+ para o tamanho,
-  "Mostradores" para ligar/desligar. Um layout por orientação, salvo no DataStore.
+  botão do estilo (número, barra, arco de traços, arco liso; mapa redondo ou quadrado; perfil em linha ou na
+  largura toda), "Mostradores" para ligar/desligar e "Aparência" para as cores e os modelos prontos
+  (`HudPresets.kt`, em `core/hud`). Um layout por orientação, salvo no DataStore.
+- **Aparência do HUD**: sem caixas de fundo; números em Teko SemiBold (licença OFL, em
+  `core/hud/src/main/resources/com/bikecam/hud`), ícones em traço e sombra para a leitura sobre qualquer imagem.
+- **Desenho independente de plataforma**: o `HudRenderer` (em `core/hud`) desenha numa interface própria
+  (`HudCanvas`); `core/hud-android` a implementa com `android.graphics`, e o app de computador fará o mesmo com Skia.
 - **Fotos durante a gravação**: "FOTO" (limpa, com GPS no EXIF (Exchangeable Image File Format, metadados da foto)) e "FOTO +HUD" (carimbada com o
   mesmo HudRenderer), na maior resolução 16:9 que o aparelho aceita junto com o vídeo, em modo de
   máxima qualidade (ou "disparo rápido", nos Ajustes) e JPEG (Joint Photographic Experts Group) 95. Se o aparelho não aceitar foto +
@@ -59,6 +94,12 @@ Requer Android 8.0+ (minSdk 26) em ARM 64 bits (`arm64-v8a`). Para testar sem se
   Confirmação por vibração e som: 1 longa = gravando, 2 curtas = parou, 1 curta = foto, 3 = erro.
   Com a opção ligada a tela não apaga na tela de gravação (o Android não entrega as teclas com ela
   apagada).
+- **Botão remoto BLE** (Sensores → Procurar): um botão próprio, por exemplo um ESP32-C6 com o sketch
+  de [`docs/botao-remoto-esp32`](docs/botao-remoto-esp32/botao-remoto-esp32.ino). Aperto curto
+  inicia/para a gravação, aperto longo tira foto (ou marca HiLight na GoPro); o LED do botão mostra
+  se está gravando. Como os eventos chegam ao serviço de gravação, parar funciona mesmo com a tela
+  apagada. Serviço GATT `b1ce0001-0000-4b1c-8a3e-62696b65636d`: característica `…0002` (notify,
+  1 byte: `01` gravar/parar, `02` foto/HiLight) e `…0003` (write, 1 byte: 1 = gravando).
 - **Estabilização** (Ajustes): desligada, "Vídeo (EIS)" (Electronic Image Stabilization, estabilização eletrônica) ou "Vídeo + prévia" (modo
   `PREVIEW_STABILIZATION` do Android 13+); nas duas últimas o estabilizador óptico (OIS, Optical Image Stabilization) é pedido
   explicitamente. Os Ajustes mostram o que o aparelho suporta e o modo em uso.
@@ -67,38 +108,47 @@ Requer Android 8.0+ (minSdk 26) em ARM 64 bits (`arm64-v8a`). Para testar sem se
 - **Gravação em partes** (Ajustes): divide o vídeo a cada 5/10/15/30 min. Cada parte é um MP4 (MPEG-4 Part 14)
   completo; a trilha GPX/FIT/JSONL continua única para o passeio inteiro.
 
-## Vídeo externo com HUD (menu → "Vídeo externo com HUD")
-Plano e decisões em [docs/PLANO-RENDER.md](docs/PLANO-RENDER.md).
-- **Entrada**: vídeo(s) de qualquer câmera (capítulos da GoPro `GX01…`, `GX02…` são juntados) e a
-  trilha do ciclocomputador em FIT, TCX ou GPX (`importer/`). Pontos esparsos (gravação
-  “inteligente” a cada ~8 s) são interpolados quadro a quadro; intervalos > 20 s contam como parada
-  (`render/RideTimeline.kt`).
-- **Sincronia**: candidatos de hora de início lidos do MP4 (timecode `tmcd`, `creation_time` como
-  UTC (Tempo Universal Coordenado), hora local ou fim do vídeo, nome do arquivo — `render/VideoStartCandidates.kt`), ajuste fino
-  de ±0,1 s a ±10 s com prévia do quadro + HUD, e atalho “digite a hora que aparece no quadro”.
-- **Layout próprio** (“Editar layout do vídeo…”): editado sobre um quadro real do vídeo, com os
-  dados da trilha; exporta/importa JSON (JavaScript Object Notation). Mostradores só da renderização: potência, temperatura e
-  perfil de elevação. Mostradores sem dado na trilha ficam escondidos; o mini-mapa mostra a rota
-  inteira em cinza.
-- **Renderização**: Media3 Transformer num foreground service (progresso e cancelar na
-  notificação), recorte, 1080p/4K/original, H.264 ou HEVC (High Efficiency Video Coding, o H.265), áudio original. Os tiles do mapa do
-  trecho são baixados antes. No S23 Ultra, 2 min de GoPro 5.3K viram 1080p em ~55 s.
-- **Limpeza do áudio** (opcional), com o modelo
-  [MossFormer2_SE_48K](https://github.com/modelscope/ClearerVoice-Studio) (Apache-2.0) convertido para
-  ONNX (Open Neural Network Exchange) e rodando no celular (ONNX Runtime). “Remover vozes” tira a fala e mantém o som ambiente;
-  “Remover ruído do vento” sozinho realça as vozes (ambiente −12 dB, sem o ronco grave); as duas
-  juntas deixam só o ambiente sem o ronco. O modelo (120 MB) é baixado uma vez pelo app, da
-  [release `modelo-audio-v1`](https://github.com/rwagnervm/BikeCam/releases/tag/modelo-audio-v1).
-  O áudio é limpo numa passada própria antes do vídeo e leva mais ou menos a duração do trecho
-  no S23 Ultra.
+## BikeCam Overlay
+Desenha o HUD de uma trilha sobre o vídeo da GoPro ou de outra câmera (`core/track`, `core/video`,
+`apps/overlay/.../render/`, `.../strava/`). A tela inicial é "Vídeo com HUD"; em "Ajustes" ficam a GoPro e
+o fundo do mapa.
+- **GoPro** (Ajustes → Procurar GoPro → Usar, uma vez; HERO9 ou mais nova): na GoPro, Preferências →
+  Conexões → Conectar dispositivo → GoPro Quik, e aceitar o pareamento do Android. O app usa a
+  [API oficial Open GoPro](https://gopro.github.io/OpenGoPro/ble/): pelo Bluetooth liga o Wi-Fi da
+  câmera e acerta o relógio dela pelo do celular (na virada do segundo).
+- **Vídeo**: um ou mais capítulos (`GX01…`, `GX02…`) da mesma gravação, por arquivo ou pela lista
+  **Vídeos da GoPro** (`GoProLibrary.kt`), que junta:
+  - os do cartão da câmera, pelo Wi-Fi dela (Android 10+): miniatura, duração, tamanho, capítulos agrupados e
+    download em segundo plano, com fila e retomada de onde parou. Ficam na pasta do app
+    (`Android/data/com.bikecam.overlay/files/Movies/gopro`), podem ser apagados pela lista e somem ao desinstalar;
+  - os que já estão no celular (exportados pelo Quik ou copiados por cabo), com permissão para ler os vídeos.
+- **Trilha**: arquivo FIT, TCX ou GPX (pelo botão ou por "Compartilhar" em outro app) ou um passeio do
+  **Strava**. Com um vídeo já escolhido, a lista do Strava começa pelos passeios daquele dia e marca os
+  que cobrem o horário do vídeo.
+- **Sincronia**: candidatos de início pelos metadados do vídeo, ajuste fino e prévia; **saída** em
+  1080p, 4K ou original, H.264 ou HEVC, em segundo plano, em `Movies/BikeCam/render_….mp4`.
+- **Sincronia pelo giroscópio** (`GyroSync.kt`, em `core/video`): o relógio da câmera pode estar errado por dezenas
+  de segundos. O botão compara as curvas do giroscópio que a GoPro grava no MP4 (mesmo nas sem GPS) com o
+  rumo da trilha, até ±2 min, e só aplica o ajuste se um instante for claramente melhor que os outros. Precisa
+  de um vídeo de 40 s ou mais com alguma curva. O ajuste pode ser reaproveitado nos outros vídeos do dia.
+- **Velocidade**: a do aparelho quando a trilha traz (FIT, TCX). No GPX e no Strava ela é calculada pela
+  posição, com mediana contra saltos do GPS (num passeio de 99 km, 0,7 km/h de diferença média do FIT).
+
+**Configurar o Strava** (uma vez): o acesso usa um app de API criado por você em
+[strava.com/settings/api](https://www.strava.com/settings/api), com "Authorization Callback Domain" =
+`localhost`; o Strava exige assinatura ativa. Cole o Client ID e o Client Secret na tela do Strava do
+BikeCam Overlay. Eles e os tokens ficam cifrados (Android Keystore) só no celular; o APK e o repositório não levam
+segredo. Para compilar um APK pessoal já configurado, ponha `strava.clientId` e `strava.clientSecret` no
+`local.properties` (fora do git): só o build de debug os leva, então não publique esse APK. As trilhas baixadas ficam só na memória, porque as regras da API limitam guardar os dados;
+confira essas regras antes de publicar um vídeo com dados vindos de lá.
 
 ## Arquivos gerados
-- `Movies/BikeCam/ride_AAAAMMDD_HHMMSS.mp4` (H.264, com OSD); em partes: `ride_…_02.mp4`, `_03`…
+- `Movies/BikeCam/ride_AAAAMMDD_HHMMSS.mp4` (BikeCam: H.264, com OSD); em partes: `ride_…_02.mp4`, `_03`…
+- `Movies/BikeCam/render_AAAAMMDD_HHMMSS.mp4` (BikeCam Overlay: vídeo com HUD)
 - `Pictures/BikeCam/bikecam_AAAAMMDD_HHMMSS.jpg` (limpa) e `…_hud.jpg` (carimbada)
 - `Documents/BikeCam/ride_….gpx`, `.fit` (upload no Strava, com ganho de elevação) e `.jsonl`
   (telemetria a 5 Hz; `seg` = parte do vídeo e `v` = ms desde o início dessa parte, para
   re-renderizar overlay/mini-mapa)
-- `Movies/BikeCam/render_AAAAMMDD_HHMMSS.mp4` (vídeo externo com HUD)
 
 ## Limitações conhecidas
 - **H.265**: o CameraX 1.5 não expõe escolha de codec para vídeo SDR (Standard Dynamic Range); ele só usa HEVC em HDR (High Dynamic Range)

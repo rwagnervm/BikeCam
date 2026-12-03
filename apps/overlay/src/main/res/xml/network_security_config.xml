@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A GoPro só atende HTTP sem TLS, na rede Wi-Fi dela. Todo o resto continua exigindo HTTPS. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.5.5.9</domain>
+    </domain-config>
+</network-security-config>

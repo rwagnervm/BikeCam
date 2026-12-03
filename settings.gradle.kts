@@ -13,4 +13,5 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "BikeCam"
-include(":app")
+include(":apps:bikecam", ":apps:overlay")
+include(":core:model", ":core:hud", ":core:hud-android", ":core:ui-android", ":core:track", ":core:gopro", ":core:gopro-android", ":core:video")
