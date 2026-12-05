@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>EmptyFunctionBlock:HudRendererJvmTest.kt:HudRendererJvmTest.FakeCanvas${}</ID>
+    <ID>MaxLineLength:HudRendererJvmTest.kt:HudRendererJvmTest$assertTrue("$preset $o $widget fora do quadro: $r", r.left &gt;= 0f &amp;&amp; r.top &gt;= 0f &amp;&amp; r.right &lt;= w + 0.01f &amp;&amp; r.bottom &lt;= h + 0.01f)</ID>
+    <ID>MaxLineLength:HudRendererJvmTest.kt:HudRendererJvmTest.FakeCanvas$override fun strokeArc</ID>
+  </CurrentIssues>
+</SmellBaseline>

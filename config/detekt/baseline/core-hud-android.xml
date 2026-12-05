@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:AndroidHudCanvas.kt:AndroidHudCanvas$override</ID>
+    <ID>MaxLineLength:HudFonts.kt:HudFonts$val bytes = checkNotNull(HudFonts::class.java.getResourceAsStream(RESOURCE)) { "recurso $RESOURCE ausente" }.use { it.readBytes() }</ID>
+    <ID>MaxLineLength:MapTiles.kt:TileProvider.Companion$val</ID>
+    <ID>ReturnCount:MapTiles.kt:TileCache$override fun await: HudImage?</ID>
+    <ID>ReturnCount:MapTiles.kt:TileCache$override fun tile: HudImage?</ID>
+    <ID>ReturnCount:MapTiles.kt:TileCache$private fun request: CountDownLatch?</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:AndroidHudCanvas.kt:AndroidHudCanvas$/**</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:MapTiles.kt:TileCache$/**</ID>
+    <ID>TooGenericExceptionCaught:MapTiles.kt:TileCache$e: Exception</ID>
+    <ID>TooManyFunctions:AndroidHudCanvas.kt:AndroidHudCanvas : HudCanvas</ID>
+  </CurrentIssues>
+</SmellBaseline>

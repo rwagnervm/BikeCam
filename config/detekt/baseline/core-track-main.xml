@@ -1,0 +1,25 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:ActivityReader.kt:ActivityReader$b.size &gt;= 3 &amp;&amp; b[0] == 0xEF.toByte() &amp;&amp; b[1] == 0xBB.toByte() &amp;&amp; b[2] == 0xBF.toByte()</ID>
+    <ID>CyclomaticComplexMethod:ElevationEstimator.kt:ElevationEstimator$fun update: Output</ID>
+    <ID>CyclomaticComplexMethod:ElevationEstimator.kt:ElevationEstimator$private fun updateGrade</ID>
+    <ID>CyclomaticComplexMethod:FitWriter.kt:FitWriter$fun write</ID>
+    <ID>CyclomaticComplexMethod:XmlActivityReaders.kt:TcxReader.Handler$override fun onEnd</ID>
+    <ID>LongMethod:FitWriter.kt:FitWriter$fun write</ID>
+    <ID>LongParameterList:ElevationEstimator.kt:ElevationEstimator$fun update: Output</ID>
+    <ID>LongParameterList:ElevationEstimator.kt:ElevationEstimator$private fun updateGrade</ID>
+    <ID>LoopWithTooManyJumpStatements:GpxWriter.kt:GpxWriter$for</ID>
+    <ID>NoMultipleSpaces:ElevationEstimator.kt:ElevationEstimator$ </ID>
+    <ID>ReturnCount:SpeedSelector.kt:SpeedSelector$fun select: Pair&lt;Float?, SpeedSource&gt;</ID>
+    <ID>StringShouldBeRawString:GpxWriter.kt:GpxWriter$" &lt;/trkseg&gt;\n &lt;/trk&gt;\n&lt;/gpx&gt;\n"</ID>
+    <ID>StringShouldBeRawString:GpxWriter.kt:GpxWriter$" &lt;trk&gt;\n &lt;name&gt;${escape(name)}&lt;/name&gt;\n &lt;type&gt;cycling&lt;/type&gt;\n &lt;trkseg&gt;\n"</ID>
+    <ID>StringShouldBeRawString:GpxWriter.kt:GpxWriter$" &lt;trkpt lat=\"%.7f\" lon=\"%.7f\"&gt;"</ID>
+    <ID>StringShouldBeRawString:GpxWriter.kt:GpxWriter$"&lt;?xml version=\"1.0\" encoding=\"UTF-8\"?&gt;\n"</ID>
+    <ID>StringShouldBeRawString:GpxWriter.kt:GpxWriter$"&lt;gpx version=\"1.1\" creator=\"BikeCam\" xmlns=\"http://www.topografix.com/GPX/1/1\" " + "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" " + "xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v1\" " + "xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\"&gt;\n"</ID>
+    <ID>UnnecessaryNotNullOperator:ElevationEstimator.kt:ElevationEstimator$gpsAltM!!</ID>
+    <ID>UnsafeCallOnNullableType:ElevationEstimator.kt:ElevationEstimator$relAlt!!</ID>
+    <ID>UnsafeCallOnNullableType:ElevationEstimator.kt:ElevationEstimator$tilt!!</ID>
+  </CurrentIssues>
+</SmellBaseline>

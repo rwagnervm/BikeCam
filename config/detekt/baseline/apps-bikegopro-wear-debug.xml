@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ImportOrdering:WearRoot.kt:import</ID>
+    <ID>MaxLineLength:WearRoot.kt:Button</ID>
+    <ID>MaxLineLength:WearRoot.kt:Text("Cabem ${GoProFormat.remaining(it)} de vídeo", fontSize = 12.sp, textAlign = TextAlign.Center, color = if (it &lt; 15 * 60) Red else Color.Unspecified)</ID>
+    <ID>MaxLineLength:WearRoot.kt:Text(n.text, color = if (n.isError) Red else Amber, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp))</ID>
+  </CurrentIssues>
+</SmellBaseline>

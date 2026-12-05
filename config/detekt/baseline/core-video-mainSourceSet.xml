@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:GyroSync.kt:GyroSync$fun estimate: Result?</ID>
+    <ID>CyclomaticComplexMethod:Mp4Metadata.kt:Mp4Metadata$fun gpmfSamples: List&lt;GpmfSample&gt;</ID>
+    <ID>CyclomaticComplexMethod:Mp4Metadata.kt:Mp4Metadata$private fun readTimecode: Timecode?</ID>
+    <ID>CyclomaticComplexMethod:Mp4Metadata.kt:Mp4Metadata$private fun samples: List&lt;GpmfSample&gt;</ID>
+    <ID>CyclomaticComplexMethod:RideTimeline.kt:RideTimeline$fun snapshotAt: TelemetrySnapshot</ID>
+    <ID>CyclomaticComplexMethod:RideTimeline.kt:RideTimeline.Companion$fun from: RideTimeline</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:VideoStartCandidates.kt:VideoStartCandidates$val (y, mo, d, h, mi, s) = m.destructured</ID>
+    <ID>LongMethod:RideTimeline.kt:RideTimeline.Companion$fun from: RideTimeline</ID>
+    <ID>LoopWithTooManyJumpStatements:Mp4Metadata.kt:Mp4Metadata$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Mp4Metadata.kt:Mp4Metadata$while</ID>
+    <ID>LoopWithTooManyJumpStatements:RideTimeline.kt:RideTimeline.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:RideTimeline.kt:Series.Companion$for</ID>
+    <ID>MaxLineLength:RideTimeline.kt:RideTimeline$return TelemetrySnapshot(epochMs = epochMs, speedSource = SpeedSource.FILE, route = route, routeDistanceM = totalDistanceM, elevationProfile = elevationProfile)</ID>
+    <ID>MaxLineLength:RideTimeline.kt:RideTimeline.Companion$if (distanceM(prevLat, prevLon, lat, lon) &gt;= MIN_HEADING_DISTANCE_M) heading = bearingDeg(prevLat, prevLon, lat, lon)</ID>
+    <ID>ReturnCount:GyroSync.kt:GyroSync$fun estimate: Result?</ID>
+    <ID>ReturnCount:GyroSync.kt:GyroSync.Path$fun at: DoubleArray?</ID>
+    <ID>ReturnCount:Mp4Metadata.kt:Mp4Metadata$fun gpmfSamples: List&lt;GpmfSample&gt;</ID>
+    <ID>ReturnCount:Mp4Metadata.kt:Mp4Metadata$private fun findTopLevel: ByteBuffer?</ID>
+    <ID>ReturnCount:Mp4Metadata.kt:Mp4Metadata$private fun readTimecode: Timecode?</ID>
+    <ID>ReturnCount:Mp4Metadata.kt:Mp4Metadata$private fun samples: List&lt;GpmfSample&gt;</ID>
+    <ID>ReturnCount:RideTimeline.kt:RideTimeline$private fun gradeAt: Float?</ID>
+    <ID>ReturnCount:RideTimeline.kt:RideTimeline$private fun positionAt: Pair&lt;Double, Double&gt;?</ID>
+    <ID>ReturnCount:RideTimeline.kt:Series$fun atKey: Double?</ID>
+    <ID>ReturnCount:VideoStartCandidates.kt:VideoStartCandidates$fun fromName: StartCandidate?</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:GyroSync.kt:GyroSync$/**</ID>
+  </CurrentIssues>
+</SmellBaseline>

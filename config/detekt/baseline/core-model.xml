@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ReturnCount:ElevationProfile.kt:ElevationProfile.Companion$fun from: ElevationProfile?</ID>
+  </CurrentIssues>
+</SmellBaseline>

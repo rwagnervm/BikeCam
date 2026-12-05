@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:OverlayPcTest.kt:OverlayPcTest$ActivitySample(t0 + i * 1000L, -15.79 + 0.01 * sin(a), -47.88 + 0.01 * cos(a), 300.0 + 20 * sin(3 * a), 8f, i * 8.0, 130, 85, 210)</ID>
+    <ID>MaxLineLength:OverlayPcTest.kt:OverlayPcTest$SkiaHudRenderer().draw(surface.canvas, 640f, 360f, timeline.snapshotAt(t0 + 300_000), HudLayout.defaultRender(MountOrientation.LANDSCAPE))</ID>
+    <ID>MaxLineLength:OverlayPcTest.kt:OverlayPcTest$assertTrue(line, line.contains("[0:v]scale_vaapi=w=1920:h=1080:format=nv12[base];[1:v]format=bgra,hwupload[hud];[base][hud]overlay_vaapi=eof_action=repeat[out]"))</ID>
+    <ID>MaxLineLength:PcStravaTest.kt:PcStravaTest$assertThrows(IOException::class.java) { s.finishLogin(mapOf("state" to q.getValue("state"), "code" to "x", "scope" to "activity:read_all")) }</ID>
+    <ID>MaxLineLength:PcStravaTest.kt:PcStravaTest$val e = assertThrows(IOException::class.java) { s.finishLogin(mapOf("state" to "outro", "code" to "x", "scope" to "activity:read_all")) }</ID>
+    <ID>MaxLineLength:PcStravaTest.kt:PcStravaTest$val q = url.rawQuery.split('&amp;').associate { it.substringBefore('=') to java.net.URLDecoder.decode(it.substringAfter('='), Charsets.UTF_8) }</ID>
+    <ID>MaxLineLength:PcStravaTest.kt:PcStravaTest$val state = URI(s.loginUrl("http://localhost/strava/callback")).rawQuery.split('&amp;').first { it.startsWith("state=") }.substringAfter('=')</ID>
+  </CurrentIssues>
+</SmellBaseline>

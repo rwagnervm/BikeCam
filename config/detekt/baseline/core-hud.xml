@@ -1,0 +1,36 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:HudLayout.kt:HudLayout.Companion$x == null || y == null || scale == null || !x.isFinite() || !y.isFinite() || !scale.isFinite()</ID>
+    <ID>CyclomaticComplexMethod:HudRenderer.kt:HudRenderer$private fun drawWidget</ID>
+    <ID>EmptyFunctionBlock:HudRendererJvmTest.kt:HudRendererJvmTest.FakeCanvas${}</ID>
+    <ID>Filename:HudIcons.kt:package</ID>
+    <ID>Filename:HudPresets.kt:package</ID>
+    <ID>LoopWithTooManyJumpStatements:HudPath.kt:SvgPathParser$while</ID>
+    <ID>LoopWithTooManyJumpStatements:HudRenderer.kt:HudRenderer$for</ID>
+    <ID>MatchingDeclarationName:HudIcons.kt:HudIcon</ID>
+    <ID>MatchingDeclarationName:HudPresets.kt:HudPreset</ID>
+    <ID>MaxLineLength:HudIcons.kt:HudIcon$CADENCE : HudIcon</ID>
+    <ID>MaxLineLength:HudIcons.kt:HudIcon$HEART : HudIcon</ID>
+    <ID>MaxLineLength:HudPath.kt:SvgPathParser$private</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$HudWidget.AVG_SPEED -&gt; meter(c, w, h, u, p, s.avgSpeedKmh?.let { fmt1(it) }, "00.0", "KM/H", HudIcon.AVERAGE, range(s.avgSpeedKmh, 0f, 60f))</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$c</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$c.strokeLine(cx + dx * inner, cy + dy * inner, cx + dx * r * 0.965f, cy + dy * r * 0.965f, r * 0.075f, argb(if (on) 110 else 70, BLACK))</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$number(c, w, h, u, p, if (total != null) "$done/$total" else done, if (total != null) "$total/$total" else "00.0", "KM", HudIcon.DISTANCE)</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$private</ID>
+    <ID>MaxLineLength:HudRendererJvmTest.kt:HudRendererJvmTest$assertTrue("$preset $o $widget fora do quadro: $r", r.left &gt;= 0f &amp;&amp; r.top &gt;= 0f &amp;&amp; r.right &lt;= w + 0.01f &amp;&amp; r.bottom &lt;= h + 0.01f)</ID>
+    <ID>MaxLineLength:HudRendererJvmTest.kt:HudRendererJvmTest.FakeCanvas$override fun strokeArc</ID>
+    <ID>ReturnCount:HudLayout.kt:HudLayout.Companion$fun fromJson: HudLayout?</ID>
+    <ID>ReturnCount:HudLayout.kt:HudLayout.Companion$private fun parse: WidgetPlacement?</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:HudRenderer.kt:HudRenderer.Companion$/**</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$" {\"widget\": \""</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$", \"style\": \""</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$"\", \"enabled\": "</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$"\",\n \"theme\": \""</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$"\",\n \"widgets\": [\n"</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$"{\n \"bikecam_layout\": 1,\n \"orientation\": \""</ID>
+    <ID>TooManyFunctions:HudCanvas.kt:HudCanvas</ID>
+    <ID>TooManyFunctions:HudRenderer.kt:HudRenderer</ID>
+  </CurrentIssues>
+</SmellBaseline>

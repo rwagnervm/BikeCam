@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:BikeGoProRoot.kt:@Composable private fun RemoteScreen</ID>
+    <ID>ImportOrdering:BikeGoProRoot.kt:import</ID>
+    <ID>MaxLineLength:BikeGoProRoot.kt:Readout("Vídeo", gp.remainingVideoSeconds?.takeIf { ready }?.let(GoProFormat::remaining), warn = (gp.remainingVideoSeconds ?: Long.MAX_VALUE) &lt; 15 * 60)</ID>
+    <ID>MaxLineLength:BikeGoProRoot.kt:Text(if (recording) "PARAR" else "GRAVAR", fontSize = if (recording) 18.sp else 28.sp, fontWeight = FontWeight.Bold, color = Color.White)</ID>
+    <ID>MaxLineLength:BikeGoProRoot.kt:Text(msg, color = if (live is LiveViewState.Failed) Red else Grey, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(16.dp))</ID>
+  </CurrentIssues>
+</SmellBaseline>

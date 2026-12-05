@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:RenderLayoutTest.kt:RenderLayoutTest$val l = HudLayout.decode("THEME,ROXO;SPEED,1,0.1,0.2,1.0;MAP,1,0.5,0.5,1.0,GAUGE;CADENCE,1,0.5,0.5,1.0,ARC", MountOrientation.LANDSCAPE)</ID>
+    <ID>MaxLineLength:SampleFilesTest.kt:SampleFilesTest$println(" %-45s %s dentro da trilha=%b v=%s km/h".format(c.description, Instant.ofEpochMilli(c.epochMs), c.epochMs in tl, s.speedKmh))</ID>
+    <ID>MaxLineLength:SampleFilesTest.kt:SampleFilesTest$println("vídeo: criação=${info.creationEpochMs?.let { Instant.ofEpochMilli(it) }} duração=${info.durationMs} ms timecode=${info.timecode?.label}")</ID>
+    <ID>MaxLineLength:StravaTest.kt:StravaTest$ {</ID>
+  </CurrentIssues>
+</SmellBaseline>

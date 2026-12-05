@@ -1,0 +1,61 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:HudLayout.kt:HudLayout.Companion$x == null || y == null || scale == null || !x.isFinite() || !y.isFinite() || !scale.isFinite()</ID>
+    <ID>CyclomaticComplexMethod:HudRenderer.kt:HudRenderer$private fun drawWidget</ID>
+    <ID>Filename:HudIcons.kt:package</ID>
+    <ID>Filename:HudPresets.kt:package</ID>
+    <ID>LongParameterList:HudCanvas.kt:HudCanvas$fun drawMapTile</ID>
+    <ID>LongParameterList:HudCanvas.kt:HudCanvas$fun drawText</ID>
+    <ID>LongParameterList:HudCanvas.kt:HudCanvas$fun fillRoundRect</ID>
+    <ID>LongParameterList:HudCanvas.kt:HudCanvas$fun strokeArc</ID>
+    <ID>LongParameterList:HudCanvas.kt:HudCanvas$fun strokeLine</ID>
+    <ID>LongParameterList:HudLayout.kt:HudLayout.Companion$private fun placement: WidgetPlacement?</ID>
+    <ID>LongParameterList:HudPath.kt:HudPath$fun cubicTo</ID>
+    <ID>LongParameterList:HudPath.kt:HudPath.Visitor$fun cubicTo</ID>
+    <ID>LongParameterList:HudPath.kt:SvgPathParser$private fun arc</ID>
+    <ID>LongParameterList:HudPath.kt:SvgPathParser$private fun point</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$fun draw</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun bar</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun drawTiles: Boolean</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun drawWidget</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun elevationProfile</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun gauge</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun grade</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun icon</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun meter</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun miniMap</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun number</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun place</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun routeShape</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun text</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private fun trackToPath</ID>
+    <ID>LongParameterList:HudRenderer.kt:HudRenderer$private inline fun profileLabel</ID>
+    <ID>LoopWithTooManyJumpStatements:HudPath.kt:SvgPathParser$while</ID>
+    <ID>LoopWithTooManyJumpStatements:HudRenderer.kt:HudRenderer$for</ID>
+    <ID>MatchingDeclarationName:HudIcons.kt:HudIcon</ID>
+    <ID>MatchingDeclarationName:HudPresets.kt:HudPreset</ID>
+    <ID>MaxLineLength:HudIcons.kt:HudIcon$CADENCE : HudIcon</ID>
+    <ID>MaxLineLength:HudIcons.kt:HudIcon$HEART : HudIcon</ID>
+    <ID>MaxLineLength:HudPath.kt:SvgPathParser$private</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$HudWidget.AVG_SPEED -&gt; meter(c, w, h, u, p, s.avgSpeedKmh?.let { fmt1(it) }, "00.0", "KM/H", HudIcon.AVERAGE, range(s.avgSpeedKmh, 0f, 60f))</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$c</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$c.strokeLine(cx + dx * inner, cy + dy * inner, cx + dx * r * 0.965f, cy + dy * r * 0.965f, r * 0.075f, argb(if (on) 110 else 70, BLACK))</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$number(c, w, h, u, p, if (total != null) "$done/$total" else done, if (total != null) "$total/$total" else "00.0", "KM", HudIcon.DISTANCE)</ID>
+    <ID>MaxLineLength:HudRenderer.kt:HudRenderer$private</ID>
+    <ID>ReturnCount:HudLayout.kt:HudLayout.Companion$fun fromJson: HudLayout?</ID>
+    <ID>ReturnCount:HudLayout.kt:HudLayout.Companion$private fun parse: WidgetPlacement?</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:HudRenderer.kt:HudRenderer.Companion$/**</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$" {\"widget\": \""</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$", \"style\": \""</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$"\", \"enabled\": "</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$"\",\n \"theme\": \""</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$"\",\n \"widgets\": [\n"</ID>
+    <ID>StringShouldBeRawString:HudLayout.kt:HudLayout$"{\n \"bikecam_layout\": 1,\n \"orientation\": \""</ID>
+    <ID>TooManyFunctions:HudCanvas.kt:HudCanvas</ID>
+    <ID>TooManyFunctions:HudRenderer.kt:HudRenderer</ID>
+    <ID>UnusedImport:HudRenderer.kt:import kotlin.math.sqrt</ID>
+    <ID>UseRequire:HudPath.kt:SvgPathParser$throw IllegalArgumentException("path SVG sem comando no início: $d")</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,65 @@
+# Testes, detekt e cobertura em todo push e pull request.
+# - Problemas do detekt aparecem na aba Security → Code scanning (SARIF).
+# - Com o segredo SONAR_TOKEN definido no repositório, o resultado também vai ao SonarCloud.
+name: Qualidade
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write # envio do SARIF
+
+concurrency:
+  group: qualidade-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # o Sonar usa o histórico para saber o que é código novo
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Testes e cobertura
+        run: ./gradlew test koverXmlReport --continue
+
+      - name: detekt
+        run: ./gradlew detekt --continue
+
+      - name: Enviar SARIF do detekt
+        if: ${{ !cancelled() && hashFiles('build/reports/detekt/merge.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: build/reports/detekt/merge.sarif
+          category: detekt
+
+      - name: SonarCloud
+        if: ${{ !cancelled() && env.SONAR_TOKEN != '' }}
+        run: ./gradlew sonar
+
+      - name: Relatórios
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios
+          path: |
+            build/reports/kover/
+            build/reports/detekt/
+            **/build/reports/detekt/detekt.html
+            **/build/reports/tests/
+          retention-days: 14

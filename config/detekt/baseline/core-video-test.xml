@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ImplicitDefaultLocale:SampleFilesTest.kt:SampleFilesTest$"%.0f".format(it)</ID>
+    <ID>ImplicitDefaultLocale:SampleFilesTest.kt:SampleFilesTest$"%.1f".format(it)</ID>
+    <ID>ImplicitDefaultLocale:SampleFilesTest.kt:SampleFilesTest$"%s em %s: %.1f km/h, média %.1f, FC %s, cad %s, %.2f km, alt %.0f m, incl %s %%, ganho %.0f m, temp %s".format( format, Instant.ofEpochMilli(instant), s.speedKmh, s.avgSpeedKmh, s.heartRateBpm, s.cadenceRpm, s.distanceM / 1000, s.altitudeM, s.gradePercent?.let { "%.1f".format(it) }, s.elevationGainM, s.temperatureC, )</ID>
+    <ID>ImplicitDefaultLocale:SampleFilesTest.kt:SampleFilesTest$"%s: %s → %s, %.2f km, ganho %s m, FC=%b cad=%b pot=%b temp=%b, rota %d pts".format( format, Instant.ofEpochMilli(tl.startEpochMs), Instant.ofEpochMilli(tl.endEpochMs), tl.totalDistanceM / 1000, tl.totalGainM?.let { "%.0f".format(it) }, tl.hasHeartRate, tl.hasCadence, tl.hasPower, tl.hasTemperature, tl.route.count, )</ID>
+    <ID>MapGetWithNotNullAssertionOperator:VideoSyncTest.kt:VideoSyncTest$bySource[StartSource.CREATION_END]!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:VideoSyncTest.kt:VideoSyncTest$bySource[StartSource.CREATION_LOCAL]!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:VideoSyncTest.kt:VideoSyncTest$bySource[StartSource.TIMECODE]!!</ID>
+    <ID>MaxLineLength:RenderLayoutTest.kt:RenderLayoutTest$val l = HudLayout.decode("THEME,ROXO;SPEED,1,0.1,0.2,1.0;MAP,1,0.5,0.5,1.0,GAUGE;CADENCE,1,0.5,0.5,1.0,ARC", MountOrientation.LANDSCAPE)</ID>
+    <ID>MaxLineLength:SampleFilesTest.kt:SampleFilesTest$println(" %-45s %s dentro da trilha=%b v=%s km/h".format(c.description, Instant.ofEpochMilli(c.epochMs), c.epochMs in tl, s.speedKmh))</ID>
+    <ID>MaxLineLength:SampleFilesTest.kt:SampleFilesTest$println("vídeo: criação=${info.creationEpochMs?.let { Instant.ofEpochMilli(it) }} duração=${info.durationMs} ms timecode=${info.timecode?.label}")</ID>
+    <ID>MaxLineLength:StravaTest.kt:StravaTest$ {</ID>
+  </CurrentIssues>
+</SmellBaseline>

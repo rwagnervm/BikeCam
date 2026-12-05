@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MapGetWithNotNullAssertionOperator:GoProReadoutsTest.kt:GoProReadoutsTest$m.values[GoProProtocol.STATUS_PRIMARY_STORAGE]!!</ID>
+    <ID>MaxLineLength:GoProMediaTest.kt:GoProHttpTest$fun head</ID>
+    <ID>StringShouldBeRawString:GoProMediaTest.kt:GoProHttpTest$"HTTP/1.1 $status\r\nContent-Length: $length\r\nConnection: close\r\n\r\n"</ID>
+  </CurrentIssues>
+</SmellBaseline>

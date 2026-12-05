@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:GoProHttp.kt:GoProHttp$fun download</ID>
+    <ID>LoopWithTooManyJumpStatements:GoProMedia.kt:GoProMedia$for</ID>
+    <ID>MaxLineLength:PhoneVideoMatch.kt:PhoneVideoMatch$LocalDateTime.parse(it.take(15), DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss", Locale.US)).toInstant(ZoneOffset.UTC).toEpochMilli()</ID>
+    <ID>NestedBlockDepth:GoProHttp.kt:GoProHttp$fun download</ID>
+    <ID>ReturnCount:GoProChapters.kt:GoProChapters$fun parse: Chapter?</ID>
+    <ID>ReturnCount:GoProDevice.kt:GoProDevice.Companion$fun decode: GoProDevice?</ID>
+    <ID>ReturnCount:GoProProtocol.kt:GoProProtocol.Assembler$fun accept: ByteArray?</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:GoProHttp.kt:GoProHttp$ </ID>
+    <ID>SpacingBetweenDeclarationsWithComments:GoProProtocol.kt:GoProProtocol$/**</ID>
+    <ID>SpreadOperator:GoProProtocol.kt:GoProProtocol$(QUERY_GET_STATUS, *ids)</ID>
+    <ID>SpreadOperator:GoProProtocol.kt:GoProProtocol$(QUERY_REGISTER_STATUS, *ids)</ID>
+    <ID>ThrowsCount:GoProHttp.kt:GoProHttp$fun download</ID>
+    <ID>TooManyFunctions:GoProProtocol.kt:GoProProtocol</ID>
+    <ID>UnsafeCallOnNullableType:GoProProtocol.kt:GoProProtocol.Assembler$buffer!!</ID>
+  </CurrentIssues>
+</SmellBaseline>

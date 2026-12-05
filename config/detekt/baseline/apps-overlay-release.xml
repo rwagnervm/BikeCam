@@ -1,0 +1,80 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CommentWrapping:HudVideoOverlay.kt:HudVideoOverlay$/* useInputFrameSize= */</ID>
+    <ID>CyclomaticComplexMethod:RenderLayoutScreen.kt:@Composable fun RenderLayoutScreen</ID>
+    <ID>CyclomaticComplexMethod:RenderScreen.kt:@Composable private fun SyncSection</ID>
+    <ID>CyclomaticComplexMethod:RenderScreen.kt:@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class) @Composable private fun RenderSection</ID>
+    <ID>ImplicitDefaultLocale:GoProVideosScreen.kt:"%d:%02d".format(s / 60, s % 60)</ID>
+    <ID>ImplicitDefaultLocale:GoProVideosScreen.kt:"%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60)</ID>
+    <ID>ImplicitDefaultLocale:RenderScreen.kt:"%d%%".format((it * 100).toInt())</ID>
+    <ID>ImplicitDefaultLocale:RenderScreen.kt:"%d:%02d".format(s / 60, s % 60)</ID>
+    <ID>ImplicitDefaultLocale:RenderScreen.kt:"%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60)</ID>
+    <ID>ImplicitDefaultLocale:RenderScreen.kt:"%d×%d · %s · %s".format(first.width, first.height, formatDuration(v.durationMs), codecName(first.mime))</ID>
+    <ID>ImplicitDefaultLocale:RenderScreen.kt:"%s · %s → %s · %.2f km".format( t.format.name, formatDateTime(tl.startEpochMs, zone), formatClock(tl.endEpochMs, zone, tenths = false), tl.totalDistanceM / 1000, )</ID>
+    <ID>ImplicitDefaultLocale:RenderScreen.kt:"Saída: %d×%d · %s · %.1f Mbps · ~%s".format( plan.width, plan.height, session.codec.label, plan.videoBitrate / 1e6, formatBytes(plan.estimatedBytes), )</ID>
+    <ID>ImportOrdering:RenderScreen.kt:import</ID>
+    <ID>ImportOrdering:StravaClient.kt:import</ID>
+    <ID>InjectDispatcher:GoProLibrary.kt:GoProLibrary$IO</ID>
+    <ID>InjectDispatcher:RenderLayoutScreen.kt:IO</ID>
+    <ID>InjectDispatcher:RenderService.kt:RenderService$Default</ID>
+    <ID>InjectDispatcher:RenderService.kt:RenderService$IO</ID>
+    <ID>InjectDispatcher:RenderSession.kt:RenderSession$Default</ID>
+    <ID>InjectDispatcher:RenderSession.kt:RenderSession$IO</ID>
+    <ID>InjectDispatcher:StravaClient.kt:StravaClient$IO</ID>
+    <ID>LongParameterList:HudVideoOverlay.kt:HudVideoOverlay.Companion$fun prefetchTiles</ID>
+    <ID>LongParameterList:RenderSession.kt:RenderSession.OutputPlan</ID>
+    <ID>LoopWithTooManyJumpStatements:GoProLibrary.kt:GoProLibrary$for</ID>
+    <ID>LoopWithTooManyJumpStatements:PhoneGoProVideos.kt:PhoneGoProVideos$while</ID>
+    <ID>MatchingDeclarationName:OverlayRoot.kt:Screen</ID>
+    <ID>MaxLineLength:GoProVideosScreen.kt:if (any) "Você liberou só alguns vídeos da galeria." else "Para incluir os vídeos da galeria (exportados pelo Quik ou copiados por cabo), libere o acesso."</ID>
+    <ID>MaxLineLength:GoProVideosScreen.kt:if (d.bytesPerSec &gt; 0) " · ${formatSize(d.bytesPerSec)}/s · faltam ${formatClockDuration((d.totalBytes - d.doneBytes) * 1000 / d.bytesPerSec)}" else ""</ID>
+    <ID>MaxLineLength:GoProVideosScreen.kt:if (epochMs &lt;= 0) "Sem data" else DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.US).format(Instant.ofEpochMilli(epochMs).atZone(zone))</ID>
+    <ID>MaxLineLength:GoProVideosScreen.kt:if (thumb != null) Image(thumb.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)</ID>
+    <ID>MaxLineLength:GoProVideosScreen.kt:text = { Text("${r.parts.first().name} (${formatSize(r.size)}) sai do celular. O original no cartão da GoPro não é alterado.") }</ID>
+    <ID>MaxLineLength:GoProVideosScreen.kt:val date = if (offsetMs != null) formatWhen(r.createdSec * 1000 + offsetMs, ZoneId.systemDefault()) else formatWhen(r.createdSec * 1000, ZoneOffset.UTC)</ID>
+    <ID>MaxLineLength:PhoneGoProVideos.kt:PhoneGoProVideos$if (file != null) ThumbnailUtils.createVideoThumbnail(file, size, null) else context.contentResolver.loadThumbnail(v.uri.toUri(), size, null)</ID>
+    <ID>MaxLineLength:PhoneGoProVideos.kt:PhoneGoProVideos$out += PhoneVideo(ContentUris.withAppendedId(c, q.getLong(0)).toString(), name, q.getLong(2), taken, q.getLong(5), q.getInt(6), q.getInt(7))</ID>
+    <ID>MaxLineLength:RenderLayoutScreen.kt:Toast.makeText(context, if (layout != null) "Layout importado" else "Arquivo não é um layout do BikeCam", Toast.LENGTH_SHORT).show()</ID>
+    <ID>MaxLineLength:RenderScreen.kt:SyncMath.Coverage.PARTIAL -&gt; Text("Parte do vídeo fica fora da trilha (o HUD fica sem dados nesse trecho).", color = Amber, fontSize = 13.sp)</ID>
+    <ID>MaxLineLength:RenderService.kt:RenderService$export</ID>
+    <ID>MaxLineLength:RenderService.kt:RenderService.&lt;no name provided&gt;$"${exportResult.fileSizeBytes} bytes, vídeo=${exportResult.videoEncoderName}, áudio=${exportResult.audioEncoderName}"</ID>
+    <ID>MaxLineLength:StravaClient.kt:StravaClient$if (expected == null || callback.getQueryParameter("state") != expected) throw IOException("Resposta de login inesperada; tente conectar de novo")</ID>
+    <ID>MaxLineLength:StravaClient.kt:StravaClient$if (scopes.none { it.startsWith("activity:read") }) throw IOException("Para listar os passeios, marque a permissão de ver atividades")</ID>
+    <ID>ReturnCount:GoProLibrary.kt:GoProLibrary$private fun upright: Bitmap?</ID>
+    <ID>ReturnCount:GoProLibrary.kt:GoProLibrary$private suspend fun ensureOnline: GoProHttp</ID>
+    <ID>ReturnCount:RenderScreen.kt:@Composable private fun SyncSection</ID>
+    <ID>ReturnCount:RenderSession.kt:RenderSession$fun applyVisibleClock: Boolean</ID>
+    <ID>ReturnCount:RenderSession.kt:RenderSession$fun buildRequest: RenderRequest?</ID>
+    <ID>ReturnCount:StravaClient.kt:StravaClient$private fun ownApp: Pair&lt;String, String&gt;?</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:GoProLibrary.kt:GoProLibrary$ </ID>
+    <ID>SpacingBetweenDeclarationsWithComments:HudVideoOverlay.kt:HudVideoOverlay.Companion$/**</ID>
+    <ID>SwallowedException:PhoneGoProVideos.kt:PhoneGoProVideos$e: Exception</ID>
+    <ID>SwallowedException:RenderService.kt:RenderService$e: CancellationException</ID>
+    <ID>SwallowedException:VideoProbe.kt:VideoProbe$e: Exception</ID>
+    <ID>ThrowsCount:GoProLibrary.kt:GoProLibrary$private suspend fun ensureOnline: GoProHttp</ID>
+    <ID>TooGenericExceptionCaught:GoProLibrary.kt:GoProLibrary$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PhoneGoProVideos.kt:PhoneGoProVideos$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:RenderService.kt:RenderService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:RenderSession.kt:RenderSession$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:StravaClient.kt:StravaClient$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:VideoProbe.kt:VideoProbe$e: Exception</ID>
+    <ID>TooManyFunctions:GoProLibrary.kt:GoProLibrary</ID>
+    <ID>TooManyFunctions:RenderScreen.kt:com.bikecam.ui.RenderScreen.kt</ID>
+    <ID>TooManyFunctions:RenderService.kt:RenderService : Service</ID>
+    <ID>TooManyFunctions:RenderSession.kt:RenderSession</ID>
+    <ID>TooManyFunctions:StravaClient.kt:StravaClient</ID>
+    <ID>UnsafeCallOnNullableType:RenderLayoutScreen.kt:context.contentResolver.openInputStream(uri)!!</ID>
+    <ID>UnsafeCallOnNullableType:RenderLayoutScreen.kt:context.contentResolver.openOutputStream(uri)!!</ID>
+    <ID>UnsafeCallOnNullableType:RenderService.kt:RenderService$resolver.openOutputStream(uri)!!</ID>
+    <ID>UnusedImport:PhoneGoProVideos.kt:import java.util.Locale</ID>
+    <ID>UnusedImport:RenderScreen.kt:import androidx.compose.material3.MaterialTheme</ID>
+    <ID>UnusedPrivateProperty:StravaClient.kt:StravaClient$val</ID>
+    <ID>UnusedVariable:GoProLibrary.kt:GoProLibrary$attempt</ID>
+    <ID>UnusedVariable:StravaScreen.kt:val scope = rememberCoroutineScope()</ID>
+    <ID>UseOrEmpty:RenderScreen.kt:s.fraction?.let { "%d%%".format((it * 100).toInt()) } ?: ""</ID>
+    <ID>UseOrEmpty:StravaScreen.kt:state.athlete?.let { " como $it" } ?: ""</ID>
+    <ID>UseRequire:RenderSession.kt:RenderSession$throw IllegalArgumentException("Não consegui ler o vídeo ${bad.name}")</ID>
+  </CurrentIssues>
+</SmellBaseline>

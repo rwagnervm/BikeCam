@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:GoProHttp.kt:GoProHttp$fun download</ID>
+    <ID>LoopWithTooManyJumpStatements:GoProMedia.kt:GoProMedia$for</ID>
+    <ID>MaxLineLength:GoProMediaTest.kt:GoProHttpTest$fun head</ID>
+    <ID>MaxLineLength:PhoneVideoMatch.kt:PhoneVideoMatch$LocalDateTime.parse(it.take(15), DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss", Locale.US)).toInstant(ZoneOffset.UTC).toEpochMilli()</ID>
+    <ID>NestedBlockDepth:GoProHttp.kt:GoProHttp$fun download</ID>
+    <ID>ReturnCount:GoProChapters.kt:GoProChapters$fun parse: Chapter?</ID>
+    <ID>ReturnCount:GoProDevice.kt:GoProDevice.Companion$fun decode: GoProDevice?</ID>
+    <ID>ReturnCount:GoProProtocol.kt:GoProProtocol.Assembler$fun accept: ByteArray?</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:GoProHttp.kt:GoProHttp$ </ID>
+    <ID>SpacingBetweenDeclarationsWithComments:GoProProtocol.kt:GoProProtocol$/**</ID>
+    <ID>StringShouldBeRawString:GoProMediaTest.kt:GoProHttpTest$"HTTP/1.1 $status\r\nContent-Length: $length\r\nConnection: close\r\n\r\n"</ID>
+    <ID>ThrowsCount:GoProHttp.kt:GoProHttp$fun download</ID>
+    <ID>TooManyFunctions:GoProProtocol.kt:GoProProtocol</ID>
+  </CurrentIssues>
+</SmellBaseline>

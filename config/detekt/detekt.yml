@@ -1,0 +1,58 @@
+# Só o que difere do padrão do detekt (buildUponDefaultConfig = true).
+# Problemas que já existiam ficam nos baseline/ (regenerar com ./gradlew detektBaselineAll);
+# só código novo ou alterado passa a falhar.
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable'] # funções @Composable usam PascalCase
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # HUD, protocolo da GoPro e vídeo são cheios de constantes de layout e bytes; só faria ruído.
+    active: false
+  MaxLineLength:
+    maxLineLength: 140
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['Preview']
+
+ktlint:
+  # O projeto usa um estilo compacto (lambdas e assinaturas numa linha só, sem vírgula final);
+  # estas regras só brigam com ele. As que pegam erro de verdade (imports, espaços) continuam.
+  MaximumLineLength:
+    active: false # já coberto por style>MaxLineLength
+  FunctionLiteral:
+    active: false
+  ParameterListWrapping:
+    active: false
+  FunctionSignature:
+    active: false
+  ClassSignature:
+    active: false
+  StatementWrapping:
+    active: false
+  BinaryExpressionWrapping:
+    active: false
+  BlankLineBetweenWhenConditions:
+    active: false
+  PropertyWrapping:
+    active: false
+  MultilineLoop:
+    active: false
+  TrailingCommaOnCallSite:
+    active: false
+  TrailingCommaOnDeclarationSite:
+    active: false
+  ArgumentListWrapping:
+    active: false
+  Wrapping:
+    active: false
+  MultiLineIfElse:
+    active: false

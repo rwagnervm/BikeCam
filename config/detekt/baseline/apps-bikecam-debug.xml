@@ -1,0 +1,67 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:BleSensorManager.kt:BleSensorManager$fun readings: BleReadings</ID>
+    <ID>CyclomaticComplexMethod:CameraController.kt:CameraController$@OptIn(ExperimentalCamera2Interop::class) suspend fun bind</ID>
+    <ID>CyclomaticComplexMethod:CscParser.kt:CscCalculator$fun update</ID>
+    <ID>CyclomaticComplexMethod:RecordScreen.kt:@Composable fun RecordScreen</ID>
+    <ID>CyclomaticComplexMethod:SettingsScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable fun SettingsScreen</ID>
+    <ID>CyclomaticComplexMethod:SettingsStore.kt:SettingsStore$private fun Preferences.toSettings: AppSettings</ID>
+    <ID>EmptyFunctionBlock:BleSensorManager.kt:BleSensorManager.SensorConnection.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:ElevationSource.kt:ElevationSource${}</ID>
+    <ID>EmptyFunctionBlock:HeadingSource.kt:HeadingSource${}</ID>
+    <ID>ImportOrdering:CameraController.kt:import</ID>
+    <ID>InjectDispatcher:RecordingService.kt:RecordingService$Default</ID>
+    <ID>InjectDispatcher:RecordingService.kt:RecordingService$IO</ID>
+    <ID>InjectDispatcher:TelemetryRepository.kt:TelemetryRepository$Default</ID>
+    <ID>LongMethod:CameraController.kt:CameraController$@OptIn(ExperimentalCamera2Interop::class) suspend fun bind</ID>
+    <ID>MatchingDeclarationName:BikeCamRoot.kt:Screen</ID>
+    <ID>MatchingDeclarationName:RecordMenu.kt:MenuDestination</ID>
+    <ID>MaxLineLength:BleSensorManager.kt:BleSensorManager.SensorConnection.&lt;no name provided&gt;$override fun onDeviceConnecting</ID>
+    <ID>MaxLineLength:RecordMenu.kt:val stab = if (caps.activeStabilization == Stabilization.OFF) "sem estabilização" else "estabilização: " + caps.activeStabilization.label</ID>
+    <ID>MaxLineLength:RecordScreen.kt:FlowRow</ID>
+    <ID>MaxLineLength:RecordingService.kt:RecordingService$camera.takeStampedPhoto(name, { c, w, h -&gt; AndroidHudRenderer(graph.tiles).draw(c, w.toFloat(), h.toFloat(), snap, hud, waitForTilesMs = STAMP_TILE_WAIT_MS) }, done)</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:"Em partes, uma falha no meio de um passeio longo só afeta o arquivo atual. Entre as partes fica uma lacuna de uma fração de segundo."</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:(caps.photoSize?.let { "Resolução das fotos: ${it.width}×${it.height} (16:9, a maior disponível junto com o vídeo). " } ?: "")</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:FilterChip(selected = !s.photoMaxQuality, onClick = { scope.launch { st.setPhotoMaxQuality(false) } }, label = { Text("Disparo rápido") })</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:FilterChip(selected = !s.volumeDownStamped, onClick = { scope.launch { st.setVolumeDownStamped(false) } }, label = { Text("Vol−: foto limpa") })</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:FilterChip(selected = s.photoMaxQuality, onClick = { scope.launch { st.setPhotoMaxQuality(true) } }, label = { Text("Máxima qualidade") })</ID>
+    <ID>MaxLineLength:SettingsScreen.kt:FilterChip(selected = s.volumeDownStamped, onClick = { scope.launch { st.setVolumeDownStamped(true) } }, label = { Text("Vol−: foto com HUD") })</ID>
+    <ID>ReturnCount:CameraController.kt:CameraController$@SuppressLint("MissingPermission") // áudio só é habilitado se RECORD_AUDIO foi concedida fun startRecording: Boolean</ID>
+    <ID>ReturnCount:CscParser.kt:CscParser$fun parse: CscMeasurement?</ID>
+    <ID>ReturnCount:HardwareKeys.kt:HardwareKeys$fun onKeyEvent: Boolean</ID>
+    <ID>ReturnCount:RecordingService.kt:RecordingService$private fun TelemetrySnapshot.toLocation: Location?</ID>
+    <ID>ReturnCount:SensorGattManager.kt:SensorGattManager$override fun isRequiredServiceSupported: Boolean</ID>
+    <ID>ReturnCount:SettingsStore.kt:PairedSensor.Companion$fun decode: PairedSensor?</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:BleSensorManager.kt:BleSensorManager.SensorConnection$ </ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:ElevationSource.kt:ElevationSource$ </ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:HeadingSource.kt:HeadingSource$ </ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:OsdOverlay.kt:OsdOverlay$ </ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:RecordingService.kt:RecordingService$ </ID>
+    <ID>SpacingBetweenDeclarationsWithComments:BleSensorManager.kt:BleSensorManager$/**</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:CameraController.kt:CameraController.Companion$/**</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:CscParser.kt:CscCalculator$/**</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:HeadingSource.kt:HeadingSource$/**</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:RecordingService.kt:RecordingService.Companion$/**</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:SettingsStore.kt:SettingsStore.K$/**</ID>
+    <ID>StringShouldBeRawString:SessionRecorder.kt:SessionRecorder$",\"src\":\""</ID>
+    <ID>StringShouldBeRawString:SettingsScreen.kt:(caps.photoSize?.let { "Resolução das fotos: ${it.width}×${it.height} (16:9, a maior disponível junto com o vídeo). " } ?: "") + "\"Máxima qualidade\" usa o processamento completo da câmera; \"Disparo rápido\" captura mais perto do instante do toque."</ID>
+    <ID>TooGenericExceptionCaught:CameraController.kt:CameraController$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CameraController.kt:CameraController.&lt;no name provided&gt;$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:RecordingService.kt:RecordingService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SessionRecorder.kt:SessionRecorder$e: Exception</ID>
+    <ID>TooManyFunctions:CameraController.kt:CameraController</ID>
+    <ID>TooManyFunctions:RecordingService.kt:RecordingService : LifecycleService</ID>
+    <ID>TooManyFunctions:SettingsStore.kt:SettingsStore</ID>
+    <ID>UnsafeCallOnNullableType:CameraController.kt:CameraController$lastError!!</ID>
+    <ID>UnsafeCallOnNullableType:CameraController.kt:CameraController$resolver.openOutputStream(uri)!!</ID>
+    <ID>UnsafeCallOnNullableType:SessionRecorder.kt:SessionRecorder$resolver.openOutputStream(uri)!!</ID>
+    <ID>UnusedImport:SettingsScreen.kt:import androidx.compose.foundation.layout.Row</ID>
+    <ID>UnusedImport:SettingsScreen.kt:import androidx.compose.foundation.layout.fillMaxWidth</ID>
+    <ID>UnusedImport:SettingsScreen.kt:import androidx.compose.material3.Switch</ID>
+    <ID>UnusedImport:SettingsScreen.kt:import androidx.compose.ui.Alignment</ID>
+    <ID>UnusedPrivateProperty:HudEditorScreen.kt:private val Amber = Color(0xFFFFC107)</ID>
+    <ID>UseOrEmpty:SettingsScreen.kt:caps.photoSize?.let { "Resolução das fotos: ${it.width}×${it.height} (16:9, a maior disponível junto com o vídeo). " } ?: ""</ID>
+  </CurrentIssues>
+</SmellBaseline>

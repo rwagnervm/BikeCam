@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:GoProController.kt:GoProController$private fun onQueryResponse</ID>
+    <ID>EmptyFunctionBlock:GoProController.kt:GoProController.&lt;no name provided&gt;${}</ID>
+    <ID>InjectDispatcher:GoProLiveView.kt:GoProLiveView$IO</ID>
+    <ID>MaxLineLength:GoProController.kt:GoProController$val device: BluetoothDevice = try { adapter?.getRemoteDevice(target.address) } catch (_: IllegalArgumentException) { null } ?: return</ID>
+    <ID>ReturnCount:GoProController.kt:GoProController$private suspend fun command: Boolean</ID>
+    <ID>ReturnCount:GoProController.kt:GoProController$suspend fun wifiCredentials: Pair&lt;String, String&gt;?</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:GoProLiveView.kt:LiveViewState.Starting$/**</ID>
+    <ID>ThrowsCount:GoProUdpDataSource.kt:GoProUdpDataSource$override fun read: Int</ID>
+    <ID>ThrowsCount:GoProWifi.kt:GoProWifi$suspend fun acquire: Network</ID>
+    <ID>TooGenericExceptionCaught:GoProLiveView.kt:GoProLiveView$e: Exception</ID>
+    <ID>TooManyFunctions:GoProController.kt:GoProController</ID>
+    <ID>UnusedVariable:GoProLiveView.kt:GoProLiveView$attempt</ID>
+  </CurrentIssues>
+</SmellBaseline>

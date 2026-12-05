@@ -1,0 +1,90 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:Ffmpeg.kt:Ffmpeg$fun probe: VideoProbe</ID>
+    <ID>CyclomaticComplexMethod:HudVideoRender.kt:HudVideoRender$private fun runOnce: RenderResult</ID>
+    <ID>CyclomaticComplexMethod:Main.kt:private fun prepare: RenderJob</ID>
+    <ID>CyclomaticComplexMethod:PreviewVideo.kt:PreviewVideo$private fun encode</ID>
+    <ID>CyclomaticComplexMethod:WebServer.kt:WebServer$private fun handle</ID>
+    <ID>CyclomaticComplexMethod:WebServer.kt:WebServer$private fun sendFile</ID>
+    <ID>CyclomaticComplexMethod:WebServer.kt:WebServer$private fun state: JSONObject</ID>
+    <ID>ImplicitDefaultLocale:Main.kt:"%-30s %6.1f s %5.2fx tempo real %s".format(a.label, r.wallMs / 1000.0, r.speed, "${r.width}x${r.height}, ${r.out.length() / 1_000_000} MB")</ID>
+    <ID>ImplicitDefaultLocale:Main.kt:"%.2f".format(r.speed)</ID>
+    <ID>ImportOrdering:SkiaHudCanvas.kt:import</ID>
+    <ID>ImportOrdering:WebServer.kt:import</ID>
+    <ID>Kdoc:HudVideoRender.kt:HudVideoRender$/**</ID>
+    <ID>LongMethod:HudVideoRender.kt:HudVideoRender$private fun runOnce: RenderResult</ID>
+    <ID>LongMethod:WebServer.kt:WebServer$private fun handle</ID>
+    <ID>LongParameterList:Ffmpeg.kt:Accel</ID>
+    <ID>LongParameterList:Ffmpeg.kt:GpuOverlay</ID>
+    <ID>LongParameterList:HudVideoRender.kt:HudVideoRender$fun command: List&lt;String&gt;</ID>
+    <ID>LongParameterList:HudVideoRender.kt:HudVideoRender$private fun gpuPadding: Pair&lt;Int, Int&gt;?</ID>
+    <ID>LongParameterList:HudVideoRender.kt:HudVideoRender$private fun prefetchTiles</ID>
+    <ID>LongParameterList:SkiaHudCanvas.kt:SkiaHudRenderer$fun draw</ID>
+    <ID>MaxLineLength:Ffmpeg.kt:Ffmpeg$val duration = (v.optString("duration").toDoubleOrNull() ?: json.getJSONObject("format").optString("duration").toDoubleOrNull() ?: 0.0)</ID>
+    <ID>MaxLineLength:HudVideoRender.kt:HudVideoRender$System.err.println("Mistura na GPU falhou; tentando na CPU. ${e.message?.lineSequence()?.firstOrNull { it.isNotBlank() &amp;&amp; !it.startsWith("FFmpeg") }.orEmpty()}")</ID>
+    <ID>MaxLineLength:HudVideoRender.kt:HudVideoRender$add("[0:v]${gpu.prepare(probe.rotation, w, h)}[base];[1:v]${gpu.hudUpload}[hud];[base][hud]${gpu.overlay}=eof_action=repeat[out]")</ID>
+    <ID>MaxLineLength:HudVideoRender.kt:HudVideoRender$add("[0:v]${scale}setsar=1[base];[base][1:v]overlay=alpha=premultiplied:eof_action=repeat:format=auto,${accel.uploadFilter}[out]")</ID>
+    <ID>MaxLineLength:HudVideoRender.kt:HudVideoRender$renderer.draw(canvas, w.toFloat(), h.toFloat(), timeline.snapshotAt(startEpochMs + t), mapOnly, waitForTilesMs = PREFETCH_WAIT_MS)</ID>
+    <ID>MaxLineLength:Main.kt:Options$fun double: Double?</ID>
+    <ID>MaxLineLength:Main.kt:Options$fun required: File</ID>
+    <ID>MaxLineLength:Main.kt:println("Trilha: ${trackFile.name} (${data.format}), ${fmt.format(Instant.ofEpochMilli(timeline.startEpochMs))} a ${fmt.format(Instant.ofEpochMilli(timeline.endEpochMs))}")</ID>
+    <ID>MaxLineLength:Main.kt:return listOf(found.firstOrNull { it.accel == accel } ?: throw IllegalArgumentException("${accel.label} não funcionou neste computador"))</ID>
+    <ID>MaxLineLength:Main.kt:val job = prepare(o, a, File(tmp, "bench_${a.accel.name.lowercase()}.mp4")).let { if (it.durationMs == null) it.copy(durationMs = 60_000) else it }</ID>
+    <ID>MaxLineLength:Main.kt:val line = "%-30s %6.1f s %5.2fx tempo real %s".format(a.label, r.wallMs / 1000.0, r.speed, "${r.width}x${r.height}, ${r.out.length() / 1_000_000} MB")</ID>
+    <ID>MaxLineLength:PcStrava.kt:PcStrava$class</ID>
+    <ID>MaxLineLength:PcStrava.kt:PcStrava$if (scopes.none { it.startsWith("activity:read") }) throw IOException("Para listar os passeios, marque a permissão de ver atividades")</ID>
+    <ID>MaxLineLength:PreviewVideo.kt:PreviewVideo$addAll(listOf("-g", p.fps.toInt().coerceAtLeast(1).toString(), "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-f", "mp4", tmp.path))</ID>
+    <ID>MaxLineLength:PreviewVideo.kt:PreviewVideo$if (concat != null) addAll(listOf("-f", "concat", "-safe", "0", "-i", concat.path)) else addAll(listOf("-i", r.chapters.single().path))</ID>
+    <ID>MaxLineLength:SkiaHudCanvas.kt:SkiaHudCanvas$override</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$JSONObject().put("ready", j.done &amp;&amp; j.error == null).put("progress", j.progress.toDouble()).put("error", j.error ?: JSONObject.NULL)</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$bounds.forEach { (w, r) -&gt; rects.put(w.name, JSONArray(listOf(r.left, r.top, r.right, r.bottom).map { Math.round(it * 10) / 10.0 })) }</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$class</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$if (a.isEmpty()) { start = (len - (b.toLongOrNull() ?: 0)).coerceAtLeast(0) } else { start = a.toLong(); b.toLongOrNull()?.let { end = minOf(it, len - 1) } }</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$if (f == null) send(ex, 404, "text/plain; charset=utf-8", "prévia ainda não está pronta".toByteArray()) else sendFile(ex, f, "video/mp4")</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$if (i &lt;= 0) null else URLDecoder.decode(kv.substring(0, i), Charsets.UTF_8) to URLDecoder.decode(kv.substring(i + 1), Charsets.UTF_8)</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$method == "GET" &amp;&amp; path == "/strava/login" -&gt; redirect(ex, strava.loginUrl("http://${ex.requestHeaders.getFirst("Host")}/strava/callback"))</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$o.put("candidates", JSONArray(ws.candidates.map { c -&gt; JSONObject().put("label", c.description).put("time", fmt.format(Instant.ofEpochMilli(c.epochMs))) }))</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$o.put("encoders", encoders?.let { list -&gt; JSONArray(list.mapIndexed { i, e -&gt; JSONObject().put("id", i).put("label", "${e.codec.label} · ${e.label}").put("codec", e.codec.name) }) } ?: JSONObject.NULL)</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$send(ex, 403, "text/plain; charset=utf-8", "Endereço \"$hostName\" não autorizado; inclua-o em OVERLAY_HOSTS.".toByteArray())</ID>
+    <ID>MaxLineLength:WebServer.kt:WebServer$val (layout, orientation) = synchronized(ws) { ws.layout() to (ws.recording?.orientation ?: MountOrientation.LANDSCAPE) }</ID>
+    <ID>MaxLineLength:Workspace.kt:Recording$val info = runCatching { FileChannel.open(chapters.first().toPath(), StandardOpenOption.READ).use { Mp4Metadata.read(it) } }.getOrNull()</ID>
+    <ID>MaxLineLength:Workspace.kt:Workspace$PreviewInput</ID>
+    <ID>MaxLineLength:Workspace.kt:Workspace$fun</ID>
+    <ID>MaxLineLength:Workspace.kt:Workspace$hudRenderer(tiles).draw(surface.canvas, lw.toFloat(), lh.toFloat(), tl.snapshotAt(start + pos), l, if (live) 0 else 3_000, bounds)</ID>
+    <ID>MemberNameEqualsClassName:Ffmpeg.kt:Ffmpeg$val ffmpeg: String = System.getenv("FFMPEG") ?: "ffmpeg"</ID>
+    <ID>NestedBlockDepth:WebServer.kt:WebServer$private fun sendFile</ID>
+    <ID>ReturnCount:Ffmpeg.kt:Ffmpeg$private fun overlayWorks: Boolean</ID>
+    <ID>ReturnCount:HudVideoRender.kt:HudVideoRender$private fun gpuPadding: Pair&lt;Int, Int&gt;?</ID>
+    <ID>ReturnCount:PcTiles.kt:PcTileCache$override fun await: HudImage?</ID>
+    <ID>ReturnCount:PcTiles.kt:PcTileCache$override fun tile: HudImage?</ID>
+    <ID>ReturnCount:PcTiles.kt:PcTileCache$private fun request: CountDownLatch?</ID>
+    <ID>ReturnCount:Workspace.kt:Workspace$@Synchronized fun syncByClock: Boolean</ID>
+    <ID>ReturnCount:Workspace.kt:Workspace$fun syncByGyro: String</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:PreviewVideo.kt:PreviewVideo.Job$ </ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:WebServer.kt:RenderTask$ </ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:WebServer.kt:WebServer$ </ID>
+    <ID>SpacingBetweenDeclarationsWithComments:HudVideoRender.kt:HudVideoRender$/**</ID>
+    <ID>SpreadOperator:PcStrava.kt:PcStrava$(*params.toList().toTypedArray())</ID>
+    <ID>SwallowedException:PcStrava.kt:PcStrava$e: IOException</ID>
+    <ID>ThrowsCount:HudVideoRender.kt:HudVideoRender$private fun runOnce: RenderResult</ID>
+    <ID>ThrowsCount:Main.kt:private fun prepare: RenderJob</ID>
+    <ID>ThrowsCount:PcStrava.kt:PcStrava$@Synchronized private fun accessToken: String</ID>
+    <ID>ThrowsCount:PcStrava.kt:PcStrava$fun finishLogin</ID>
+    <ID>ThrowsCount:WebServer.kt:WebServer$private fun startRender: JSONObject</ID>
+    <ID>TooGenericExceptionCaught:Main.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PcTiles.kt:PcTileCache$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PreviewVideo.kt:PreviewVideo$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:WebServer.kt:WebServer$e: Exception</ID>
+    <ID>TooManyFunctions:PcStrava.kt:PcStrava</ID>
+    <ID>TooManyFunctions:SkiaHudCanvas.kt:SkiaHudCanvas : HudCanvas</ID>
+    <ID>TooManyFunctions:WebServer.kt:WebServer</ID>
+    <ID>TooManyFunctions:Workspace.kt:Workspace</ID>
+    <ID>UnsafeCallOnNullableType:PcStrava.kt:PcStrava$it.first!!</ID>
+    <ID>UnsafeCallOnNullableType:PcStrava.kt:PcStrava$it.second!!</ID>
+    <ID>UseCheckOrError:HudVideoRender.kt:HudVideoRender$throw IllegalStateException("FFmpeg terminou com erro $code:\n" + synchronized(log) { log.toString().takeLast(3_000) })</ID>
+    <ID>UseOrEmpty:WebServer.kt:WebServer$ws.theme?.name ?: ""</ID>
+    <ID>VarCouldBeVal:PcStrava.kt:PcStrava$private var saved: JSONObject = runCatching { JSONObject(file.readText()) }.getOrElse { JSONObject() }</ID>
+  </CurrentIssues>
+</SmellBaseline>

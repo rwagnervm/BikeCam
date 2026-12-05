@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ImportOrdering:GoProRemoteService.kt:import</ID>
+    <ID>TooGenericExceptionCaught:GoProRemoteService.kt:GoProRemoteService$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

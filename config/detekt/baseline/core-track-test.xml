@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NoMultipleSpaces:TelemetryLogicTest.kt:TelemetryLogicTest$ </ID>
+    <ID>UnnecessaryNotNullOperator:ElevationEstimatorTest.kt:ElevationEstimatorTest$out.altitudeM!!</ID>
+    <ID>UnnecessaryNotNullOperator:ElevationEstimatorTest.kt:ElevationEstimatorTest$out.gradePercent!!</ID>
+  </CurrentIssues>
+</SmellBaseline>
