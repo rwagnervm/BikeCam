@@ -144,6 +144,15 @@ class GoProController(private val context: Context, private val scope: Coroutine
         if (device != null) connect()
     }
 
+    /** Desconectada e esperando a próxima tentativa: tenta já (o usuário tocou em "Conectar"). */
+    fun retryNow() {
+        if (wanted == null || state.value.link == LinkState.CONNECTED || state.value.link == LinkState.CONNECTING) return
+        reconnectJob?.cancel()
+        backoffMs = INITIAL_BACKOFF_MS
+        setLink(LinkState.CONNECTING)
+        connect()
+    }
+
     private fun connect() {
         val target = wanted ?: return
         val device: BluetoothDevice = try { adapter?.getRemoteDevice(target.address) } catch (_: IllegalArgumentException) { null } ?: return

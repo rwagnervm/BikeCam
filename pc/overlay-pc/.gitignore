@@ -1,0 +1,7 @@
+# Pastas do compose e do "serve" rodando aqui: vídeos, resultados, cache e tokens do Strava.
+/videos/
+/saida/
+/dados/
+/bench/
+# Variáveis do compose (pasta dos vídeos, chaves do Strava e do MapTiler).
+.env

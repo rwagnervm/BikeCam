@@ -6,3 +6,13 @@ build/
 .kotlin/
 captures/
 exemplos/
+
+# overlay-pc rodando na raiz (serve/bench): vídeos, resultados, cache e tokens do Strava.
+/videos/
+/saida/
+/dados/
+/bench/
+.env
+
+# Saída de compilação da IDE.
+bin/

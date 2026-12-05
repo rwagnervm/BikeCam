@@ -1,0 +1,20 @@
+# Só a CPU (funciona em qualquer computador).
+#   docker compose -f compose.cpu.yml up        (página em http://localhost:8080)
+services:
+  overlay-pc:
+    image: bikecam-overlay-pc
+    build: .
+    # Só neste computador: a página não tem senha.
+    ports:
+      - "127.0.0.1:${PORTA:-8080}:8080"
+    volumes:
+      - ${VIDEOS:-./videos}:/videos:ro
+      - ${SAIDA:-./saida}:/saida
+      - ${DADOS:-./dados}:/dados
+    environment:
+      - MAPTILER_KEY
+      # App de API do Strava (opcional; também dá para digitar na página).
+      - STRAVA_CLIENT_ID
+      - STRAVA_CLIENT_SECRET
+      # Fuso das horas do vídeo e da trilha (o contêiner começa em UTC).
+      - TZ=${TZ:-America/Sao_Paulo}

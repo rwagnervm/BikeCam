@@ -1,4 +1,4 @@
-// Controle remoto da GoPro (GoProBike no celular e no relógio): conexão mantida por um serviço em
+// Controle remoto da GoPro (BikeGoPro no celular e no relógio): conexão mantida por um serviço em
 // primeiro plano, câmera salva, comandos com vibração e notificação.
 plugins {
     id("com.android.library") // sem versão: o plugin do Android já está na build raiz

@@ -1,0 +1,22 @@
+# GPU Intel ou AMD no Linux (VA-API e, na Intel, QSV): a placa entra pelo /dev/dri.
+# Não funciona no Docker do Windows; lá, use o programa direto com um FFmpeg para Windows.
+services:
+  overlay-pc:
+    image: bikecam-overlay-pc
+    build: .
+    devices:
+      - /dev/dri:/dev/dri
+    # Só neste computador: a página não tem senha.
+    ports:
+      - "127.0.0.1:${PORTA:-8080}:8080"
+    volumes:
+      - ${VIDEOS:-./videos}:/videos:ro
+      - ${SAIDA:-./saida}:/saida
+      - ${DADOS:-./dados}:/dados
+    environment:
+      - MAPTILER_KEY
+      # App de API do Strava (opcional; também dá para digitar na página).
+      - STRAVA_CLIENT_ID
+      - STRAVA_CLIENT_SECRET
+      # Fuso das horas do vídeo e da trilha (o contêiner começa em UTC).
+      - TZ=${TZ:-America/Sao_Paulo}

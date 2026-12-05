@@ -13,6 +13,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
+import com.bikecam.telemetry.ble.LinkState
 import com.bikecam.gopro.GoProFormat
 import com.bikecam.gopro.GoProState
 import com.bikecam.gopro.goProStatusText
@@ -44,7 +45,7 @@ class GoProRemoteService : Service() {
         createChannel()
         if (!goForeground(build(remote.state.value))) return
         wakeLock = getSystemService(PowerManager::class.java)
-            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "GoProBike:conexao")
+            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BikeGoPro:conexao")
             ?.apply { acquire(MAX_WAKE_MS) }
         scope.launch {
             remote.connectWanted.collect { wanted ->
@@ -65,6 +66,7 @@ class GoProRemoteService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_CONNECT -> remote.connect()
             ACTION_TOGGLE -> remote.toggleRecording()
             ACTION_HILIGHT -> remote.hilight()
             ACTION_RELEASE -> remote.release()
@@ -129,6 +131,8 @@ class GoProRemoteService : Service() {
         } else {
             b.setShowWhen(false)
         }
+        // Caiu a conexão: ela volta sozinha, mas "Conectar" tenta na hora; "Liberar" para de procurar.
+        if (s.link == LinkState.RECONNECTING || s.link == LinkState.DISCONNECTED) b.addAction(0, "Conectar", action(ACTION_CONNECT))
         if (s.ready) {
             b.addAction(0, if (s.encoding) "Parar" else "Gravar", action(ACTION_TOGGLE))
             if (s.encoding) b.addAction(0, "HiLight", action(ACTION_HILIGHT))
@@ -166,9 +170,10 @@ class GoProRemoteService : Service() {
     }
 
     companion object {
-        private const val TAG = "GoProBike"
+        private const val TAG = "BikeGoPro"
         const val CHANNEL_ID = "gopro_remote"
         const val NOTIFICATION_ID = 41
+        private const val ACTION_CONNECT = "com.bikecam.gopro.remote.CONNECT"
         private const val ACTION_TOGGLE = "com.bikecam.gopro.remote.TOGGLE"
         private const val ACTION_HILIGHT = "com.bikecam.gopro.remote.HILIGHT"
         private const val ACTION_RELEASE = "com.bikecam.gopro.remote.RELEASE"

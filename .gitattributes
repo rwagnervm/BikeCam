@@ -1,0 +1,2 @@
+# Scripts que rodam no contêiner Linux: sem CRLF, mesmo num checkout no Windows.
+*.sh text eol=lf

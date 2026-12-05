@@ -11,7 +11,7 @@ Objetivo: quatro produtos num **único repositório**, sem código repetido.
 | **BikeCam** | celular Android | grava com a câmera do celular, sensores BLE e o OSD (como na v1) |
 | **BikeCamOverlay** | celular Android | vídeo da GoPro ou de arquivo + trilha (Strava/FIT/GPX/TCX) → vídeo com OSD |
 | **BikeCamOverlayPC** | Docker (Linux/Windows) ou JAR | o mesmo no computador, com FFmpeg acelerado pela GPU quando houver |
-| **GoProBike** | celular Android e Wear OS | acerta a hora da GoPro, inicia/para, HiLight, bateria e cartão |
+| **BikeGoPro** | celular Android e Wear OS | acerta a hora da GoPro, inicia/para, HiLight, bateria e cartão |
 
 ## 1. Estrutura do repositório
 
@@ -32,8 +32,8 @@ core/
 apps/
   bikecam/              com.bikecam
   overlay/              com.bikecam.overlay
-  goprobike/            com.bikecam.goprobike (celular)
-  goprobike-wear/       com.bikecam.goprobike (relógio; mesmo pacote, exigido pela Data Layer)
+  bikegopro/            com.bikecam.bikegopro (celular)
+  bikegopro-wear/       com.bikecam.bikegopro (relógio; mesmo pacote, exigido pela Data Layer)
 pc/
   overlay-pc/           Kotlin/JVM + servidor web local + FFmpeg; Dockerfile
 docs/
@@ -155,7 +155,7 @@ Plano original:
 **Pronto quando:** os dois apps estão instalados lado a lado e cada fluxo foi conferido no
 celular: gravação pelo celular; e lista da GoPro → download → Strava → renderização.
 
-### Fase 4: GoProBike (celular e relógio) ✅ (02/12/2026, falta testar com a GoPro e o relógio)
+### Fase 4: BikeGoPro (celular e relógio) ✅ (02/12/2026, falta testar com a GoPro e o relógio)
 
 Feito:
 - `core/gopro`: status 6 (superaquecendo), 33 (cartão, int8 com sinal), 35 (segundos de vídeo
@@ -166,9 +166,9 @@ Feito:
   gravar/parar e HiLight com vibração) e `GoProRemoteService`. O serviço fica em primeiro plano como
   `connectedDevice`, com wake lock parcial para o keep alive de 3 s, e mostra uma notificação com
   Gravar/Parar, HiLight e Liberar. O app pode acrescentar algo à notificação pelo `GoProRemoteHost`.
-- `apps/goprobike` (`com.bikecam.goprobike`, 0.3.0): tecla grande, estado, prévia ao vivo e escolha
+- `apps/bikegopro` (`com.bikecam.bikegopro`, 0.3.0): tecla grande, estado, prévia ao vivo e escolha
   da câmera.
-- `apps/goprobike-wear` (mesmo pacote, minSdk 30): Compose for Wear OS Material 3 1.5.6 e Ongoing
+- `apps/bikegopro-wear` (mesmo pacote, minSdk 30): Compose for Wear OS Material 3 1.5.6 e Ongoing
   Activity (`wear-ongoing` 1.0.0) com o cronômetro da gravação. Sem Wi-Fi: o manifesto remove essas
   permissões.
 - Conferido no emulador Wear OS 6 (redondo grande): a tela de busca, a tela principal com uma câmera
@@ -203,12 +203,100 @@ Pontos a testar no aparelho antes de fechar o desenho:
    modo econômico que conecta só para comandar, e confirmar se a GoPro acorda pela conexão BLE.
 3. **Atraso real do acerto de hora:** comparar a hora no nome/metadado do MP4 com o relógio.
 
-Fica para depois: o botão remoto ESP32 comandar a GoPro pelo GoProBike.
+Fica para depois: o botão remoto ESP32 comandar a GoPro pelo BikeGoPro.
 
 **Pronto quando:** o relógio inicia e para a GoPro num pedal real e a hora do vídeo bate com a
 do ciclocomputador em menos de 0,5 s.
 
-### Fase 5: BikeCamOverlayPC
+### Fase 5: BikeCamOverlayPC (em andamento)
+
+Feito em 03/12/2026, o protótipo de linha de comando em `pc/overlay-pc`:
+- `SkiaHudCanvas` (Skiko 0.156.1): as 158 imagens de referência do HUD saem praticamente iguais às
+  do Android. No pior caso, 1,1 % dos pixels difere, só no anti-serrilhado da borda do texto e da sombra.
+- Tiles de ruas e de satélite com cache em disco (`OVERLAY_DATA/mapas`), como no celular.
+- `overlay-pc gpus`, `render` e `bench`. A trilha e a hora do vídeo usam `core/track` e
+  `core/video`; o layout pode ser o JSON exportado pelo app.
+- Detecção que codifica de verdade com cada acelerador e testa modos de taxa alternativos. A iGPU
+  Tiger Lake só codifica em "low power", e o driver livre do Ubuntu (`intel-media-va-driver`) aceita
+  aí só qualidade constante (CQP); o HEVC falha nesse driver.
+- Mistura do HUD na GPU (`overlay_cuda`, `overlay_vaapi`) testada na detecção. Se não houver, ou se
+  falhar no meio, a mistura volta para a CPU.
+- Dockerfile (Temurin 21 JRE e jellyfin-ffmpeg 8.1.3-2, fixo) e compose para CPU, Intel/AMD e NVIDIA.
+
+Medido no notebook (Iris Xe), vídeo de teste 4K HEVC de 60 s com áudio, 30 s renderizados:
+
+| Saída | Docker (jellyfin-ffmpeg 8.1), VA-API + mistura na GPU | Quick Sync, mistura na CPU | Só CPU (x264) | FFmpeg 4.4 do Ubuntu, VA-API + mistura na CPU |
+|---|---|---|---|---|
+| 4K | **1,62×** do tempo real | 0,54× | 0,13× | 0,48× |
+| 1080p | **3,84×** | 1,04× | 0,41× | 1,00× |
+
+O que pesava, em ordem:
+1. **Descer os quadros para a CPU e misturar ali.** Só com FFmpeg, 20 s de 4K: tudo na GPU sem HUD
+   leva 7,8 s; com o HUD misturado na GPU (`overlay_vaapi`), 8,6 s. A mistura na GPU respeita o alfa
+   pré-multiplicado do Skia, e a imagem é igual à da mistura na CPU.
+2. **Sombra do texto.** Com `ImageFilter.makeDropShadow`, cada texto ia para uma camada à parte: 120 ms
+   por quadro 4K. Com o desfoque só da máscara das letras (`MaskFilter`, como o `setShadowLayer` do
+   Android), 23 ms. As 158 imagens continuam praticamente iguais às do Android.
+3. Copiar os pixels do quadro do HUD: 8 ms em 4K.
+
+O FFmpeg 4.4 do Ubuntu não tem `overlay_vaapi`. O jellyfin-ffmpeg fora do Docker também não serve:
+o libva dele só acha o driver da Intel em `/usr/lib/jellyfin-ffmpeg`, e o driver livre do sistema
+(22.3.1) falha no processamento de vídeo. Por isso o caminho no Linux é o Docker.
+
+Página web (`overlay-pc serve`, padrão do Docker), feita em 03/12/2026:
+- Servidor HTTP do próprio Java (`com.sun.net.httpserver`) e uma página em HTML/JS, sem bibliotecas,
+  em `src/main/resources/web/index.html`.
+- Passos: vídeo (capítulos da GoPro juntos pelo demuxer `concat`), trilha (da pasta ou enviada),
+  sincronia (palpites, ajuste fino, giroscópio, relógio visível no quadro), HUD (modelo, cores, mapa,
+  layout JSON do app), vídeo final (codificador, resolução, trecho, progresso, cancelar, download).
+- Prévia: o FFmpeg extrai o quadro (do capítulo certo) e o Skia desenha o HUD por cima.
+- No lugar do gráfico de velocidade do plano original ficaram a prévia com o HUD, o giroscópio e o
+  relógio visível, que já resolvem a sincronia no celular.
+- Segurança: só arquivos dentro da pasta de vídeos (caminhos que saem dela são recusados). O compose
+  publica a porta só em 127.0.0.1, porque a página não tem senha.
+- Prévia que toca: cópia leve da gravação (`PreviewVideo`: lado maior de 1280 px, H.264, um
+  quadro-chave por segundo, áudio AAC) feita na GPU e servida com `Range`; o navegador não toca
+  o HEVC de 10 bits da GoPro. O HUD vem à parte (`POST /api/hud`, PNG transparente, ~70 ms em
+  1280×720) com o retângulo de cada mostrador no cabeçalho `X-Hud-Bounds`. Guarda as 5 cópias
+  mais recentes.
+- Editor do HUD na prévia: arrastar, ligar/desligar, tamanho e estilo; a mesma conta de posição
+  do editor do celular (centro normalizado). Exporta e importa o JSON do app.
+- Vídeo real da GoPro (HEVC Main 10, girado 180° nos metadados): com os quadros na GPU, a conversão
+  para 8 bits (`scale_vaapi=…:format=nv12`) e a rotação (`transpose_vaapi`) ficam explícitas,
+  porque o FFmpeg não faz nenhuma das duas sozinho. Sem isso, o H.264 da GPU recusava o vídeo
+  ("Broken pipe" na página) e a saída ficava de cabeça para baixo. 20 s de 4K a 0,96× e 10 s de
+  1080p a 1,85× do tempo real na Iris Xe.
+- O contêiner começa como root e passa para o usuário do computador (`docker-entrypoint.sh`:
+  `PUID`/`PGID`, o dono de `/saida` ou o de `/videos`), com os grupos donos de `/dev/dri`. Assim os
+  arquivos prontos não ficam com o root e nenhum número de grupo precisa ser configurado.
+- O contêiner recebe `TZ` (padrão America/Sao_Paulo): em UTC, os palpites de hora local errariam.
+- Strava na página (`PcStrava`): o mesmo app de API do celular, com retorno em
+  `http://<endereço da página>/strava/callback` (o Strava aceita `localhost` e `127.0.0.1` sem
+  configurar). Client ID/Secret pela página ou por `STRAVA_CLIENT_ID`/`STRAVA_CLIENT_SECRET`;
+  ele e os tokens em `/dados/strava.json` (permissão 600); passeios e pontos só na memória. A lista
+  começa pelos passeios de um dia antes a um dia depois dos palpites do vídeo.
+- Proteções da página, já que ela não tem senha: só aceita os nomes `localhost`, `127.0.0.1` e
+  `[::1]` (mais `OVERLAY_HOSTS`) no cabeçalho Host, contra DNS rebinding, e os POST exigem o
+  cabeçalho `X-BikeCam`, que outro site não consegue mandar.
+- Conferido: o Strava aceita o retorno em `localhost` com o app de API (um endereço errado dá
+  `redirect_uri invalid`). O login completo, a lista e o download dos pontos precisam do login
+  no navegador.
+- Testado no Docker com a Iris Xe: 30 s de 4K atravessando a emenda de dois capítulos, com a mistura
+  na GPU, entre 1,0× e 1,25× do tempo real com o notebook já aquecido (1,62× frio). Cancelar apaga o
+  arquivo parcial e encerra o FFmpeg.
+
+- Testado numa NVIDIA (RTX 3050 de 6 GB, Windows 11 com Docker Desktop/WSL2, 6 núcleos), com o
+  vídeo real da GoPro: NVENC com `overlay_cuda` e `transpose_cuda` funcionam. Dois achados:
+  - O `overlay_cuda` devolve quadros alinhados a 32 linhas quando a base vem do decodificador (2176
+    em vez de 2160): faixa verde embaixo. O programa mede a sobra com 2 quadros do próprio vídeo
+    antes de renderizar e marca o recorte no vídeo (`h264_metadata`/`hevc_metadata`), sem recodificar.
+  - O HUD em 4K levava ~100 ms de CPU por quadro ali (23 ms no notebook) e limitava tudo. Os quadros
+    do HUD agora são desenhados em paralelo (até 6 threads, uma por núcleo menos uma).
+  - 30 s do vídeo: 4K H.264 a 1,14× (0,61× antes), 4K HEVC a 1,23×, 1080p a 3,92× (1,72× antes).
+    No notebook (VA-API), 4K a 0,88×, limitado pela iGPU.
+
+Falta:
+- Vídeo real da GoPro (capítulos `GX01…`/`GX02…` juntos) e comparar com a renderização do celular.
 
 Primeiro um teste rápido, antes de construir a interface: um programa de linha de comando que
 renderiza 1 minuto de vídeo da GoPro com o HUD. Medir a velocidade com CPU e com GPU no
@@ -273,7 +361,7 @@ GPU, e a imagem fica igual à do celular para o mesmo layout.
 ### Fase 6: acabamento
 
 - Um README por produto e o README raiz explicando a família.
-- Versões e tags por produto (`bikecam-v1.0`, `overlay-v1.0`, `goprobike-v1.0`,
+- Versões e tags por produto (`bikecam-v1.0`, `overlay-v1.0`, `bikegopro-v1.0`,
   `overlaypc-v1.0`).
 - Revisar a mudança da API do Strava: nova base a partir de 04/01/2027; o endpoint antigo de
   desautorização sai em 01/06/2027.
@@ -286,11 +374,11 @@ GPU, e a imagem fica igual à do celular para o mesmo layout.
 | 1 Módulos JVM + hora na virada do segundo | médio | 0 |
 | 2 HUD independente | médio | 1 |
 | 3 BikeCam × Overlay | grande | 2 |
-| 4 GoProBike | médio | 1 |
+| 4 BikeGoPro | médio | 1 |
 | 5 OverlayPC | grande | 2 |
 | 6 Acabamento | pequeno | todas |
 
-A Fase 4 pode vir logo depois da 1, antes da 2 e da 3, se o GoProBike for mais urgente.
+A Fase 4 pode vir logo depois da 1, antes da 2 e da 3, se o BikeGoPro for mais urgente.
 
 ## 4. Regras que continuam valendo
 
@@ -301,6 +389,6 @@ A Fase 4 pode vir logo depois da 1, antes da 2 e da 3, se o GoProBike for mais u
 
 ## 5. Em aberto
 
-- GoProBike: a GoPro aceita relógio e celular pareados ao mesmo tempo?
+- BikeGoPro: a GoPro aceita relógio e celular pareados ao mesmo tempo?
 - Qual modelo de GoPro, para saber se há comando de hora com fuso (0x0F) e COHN (HERO12+)?
 - PC: há uma máquina com NVIDIA para testar NVENC no Docker do Windows?

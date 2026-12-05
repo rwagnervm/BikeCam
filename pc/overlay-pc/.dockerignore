@@ -1,0 +1,3 @@
+*
+!build/install/overlay-pc/**
+!docker-entrypoint.sh

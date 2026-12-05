@@ -10,11 +10,11 @@ altitude, inclinação %, ganho de elevação, perfil de elevação e relógio.
 - **BikeCam Overlay** (`apps/overlay`, Android): desenha o OSD sobre o vídeo de uma GoPro (lista e
   baixa os vídeos pelo Wi-Fi dela) ou de outra câmera, a partir da trilha de um passeio do Strava ou de
   um arquivo FIT/TCX/GPX.
-- **GoProBike** (`apps/goprobike` no celular e `apps/goprobike-wear` no relógio Wear OS): controle
+- **BikeGoPro** (`apps/bikegopro` no celular e `apps/bikegopro-wear` no relógio Wear OS): controle
   remoto da GoPro, que acerta a hora dela, inicia/para a gravação com vibração, marca HiLight e mostra
   bateria, cartão e tempo de vídeo restante.
-- Em preparo ([docs/plano-divisao.md](docs/plano-divisao.md)): **BikeCamOverlayPC** (o Overlay no
-  computador, com FFmpeg acelerado pela GPU).
+- **BikeCam Overlay PC** (`pc/overlay-pc`, em andamento): o Overlay no computador, numa página local
+  no navegador. O HUD é desenhado pelo Skia e o vídeo passa pelo FFmpeg, acelerado pela GPU.
 
 ## Exemplos
 
@@ -28,7 +28,7 @@ altitude, mini-mapa, FC, cadência, distância, velocidade GPS (Global Positioni
 ## Instalação
 Baixe o APK (Android Package) da [última release](https://github.com/rwagnervm/BikeCam/releases/latest)
 e abra no celular (permita “instalar apps desconhecidos” para o navegador ou gerenciador de arquivos).
-Os apps podem ficar instalados juntos. Requer Android 8.0+ (o GoProBike do relógio, Wear OS 3+).
+Os apps podem ficar instalados juntos. Requer Android 8.0+ (o BikeGoPro do relógio, Wear OS 3+).
 
 ## Build
 ```bash
@@ -36,10 +36,25 @@ Os apps podem ficar instalados juntos. Requer Android 8.0+ (o GoProBike do reló
 ./gradlew test                   # todos os testes: apps (parsers BLE (Bluetooth Low Energy)) e módulos core/
 adb install -r apps/bikecam/build/outputs/apk/debug/bikecam-debug.apk
 adb install -r apps/overlay/build/outputs/apk/debug/overlay-debug.apk
-adb install -r apps/goprobike/build/outputs/apk/debug/goprobike-debug.apk
-adb -s <relógio> install -r apps/goprobike-wear/build/outputs/apk/debug/goprobike-wear-debug.apk
+adb install -r apps/bikegopro/build/outputs/apk/debug/bikegopro-debug.apk
+adb -s <relógio> install -r apps/bikegopro-wear/build/outputs/apk/debug/bikegopro-wear-debug.apk
 ```
 Requer Android 8.0+ (minSdk 26). Para testar sem sensores: Ajustes → "Dados simulados".
+
+### Qualidade do código
+```bash
+./gradlew detekt              # análise estática + estilo (ktlint); regras em config/detekt/detekt.yml
+./gradlew koverXmlReport      # cobertura dos testes dos módulos JVM: build/reports/kover/report.xml
+./gradlew detektBaselineAll   # aceita os problemas atuais do detekt (config/detekt/baseline/)
+```
+Os problemas que já existiam ficam no baseline, então o `detekt` só falha com código novo ou
+alterado. Relatório de cada módulo em `<módulo>/build/reports/detekt/detekt.html`. O Gradle usa o
+Java 21 (`gradle/gradle-daemon-jvm.properties`), porque o detekt não roda no Java 25.
+
+O GitHub Actions ([.github/workflows/qualidade.yml](.github/workflows/qualidade.yml)) roda os testes,
+o detekt e a cobertura em cada push e pull request. Os problemas aparecem na aba Security → Code
+scanning. Com o segredo `SONAR_TOKEN` no repositório, o resultado também vai ao
+[SonarCloud](https://sonarcloud.io/project/overview?id=rwagnervm_BikeCam) (`./gradlew sonar`).
 
 O código compartilhado fica em `core/`: módulos Kotlin/JVM, sem Android, que também servirão ao app de
 computador, e bibliotecas Android usadas pelos apps (ver [docs/plano-divisao.md](docs/plano-divisao.md)):
@@ -53,7 +68,8 @@ computador, e bibliotecas Android usadas pelos apps (ver [docs/plano-divisao.md]
 | `core/track` | leitura/escrita FIT, GPX, TCX e Strava; contas da telemetria |
 | `core/gopro` | protocolo Open GoPro (BLE e HTTP), capítulos e vídeos da câmera |
 | `core/gopro-android` | GoPro pelo Bluetooth (comandos, hora, status), Wi-Fi da câmera e liveview (biblioteca Android) |
-| `core/gopro-remote` | controle remoto do GoProBike: câmera salva, serviço que mantém a conexão, vibração (biblioteca Android) |
+| `pc/overlay-pc` | Overlay no computador: HUD pelo Skia (Skiko), vídeo pelo FFmpeg, detecção da GPU, Docker |
+| `core/gopro-remote` | controle remoto do BikeGoPro: câmera salva, serviço que mantém a conexão, vibração (biblioteca Android) |
 | `core/video` | metadados MP4/GPMF, sincronia vídeo × trilha, linha do tempo da renderização |
 
 ## BikeCam: como funciona
@@ -147,7 +163,7 @@ segredo. Para compilar um APK pessoal já configurado, ponha `strava.clientId` e
 `local.properties` (fora do git): só o build de debug os leva, então não publique esse APK. As trilhas baixadas ficam só na memória, porque as regras da API limitam guardar os dados;
 confira essas regras antes de publicar um vídeo com dados vindos de lá.
 
-## GoProBike
+## BikeGoPro
 Controle remoto da GoPro (HERO9 ou mais nova) pelo Bluetooth, no celular ou no relógio (Galaxy Watch4 ou
 mais novo, Wear OS 3+). O app do relógio funciona sozinho, sem o do celular.
 - **Parear** (uma vez em cada aparelho): na GoPro, Preferências → Conexões → Conectar dispositivo → GoPro
@@ -165,6 +181,73 @@ mais novo, Wear OS 3+). O app do relógio funciona sozinho, sem o do celular.
   conectar, e vice-versa.
 - **Prévia ao vivo** (só no celular): imagem da câmera pelo Wi-Fi dela, para enquadrar. Até a HERO11 a
   câmera não grava com a prévia ligada, então ela é fechada ao começar a gravar.
+
+## BikeCam Overlay PC
+O mesmo HUD do Overlay sobre vídeos no computador (Linux ou Windows), numa página local.
+
+**Com Docker** (Linux, ou Windows com NVIDIA), na pasta `pc/overlay-pc`, depois de
+`./gradlew :pc:overlay-pc:installDist` na raiz:
+```bash
+VIDEOS=~/Videos/gopro docker compose -f compose.intel.yml up    # ou compose.nvidia.yml / compose.cpu.yml
+```
+Abra http://localhost:8080. Os vídeos e as trilhas ficam na pasta `VIDEOS`, e os prontos saem em
+`SAIDA` (padrão `./saida`), também baixáveis pela página. A porta só fica aberta para este computador:
+a página não tem senha.
+
+Para não repetir as variáveis, ponha-as no arquivo `pc/overlay-pc/.env`, que fica fora do git:
+```
+VIDEOS=/home/voce/Videos/gopro
+SAIDA=/home/voce/Videos/prontos
+```
+A pasta `VIDEOS` é só lida, e arquivos novos aparecem ao clicar em ↻. Não use atalhos apontando para
+fora dela, porque o contêiner não alcança o destino. No Linux, os vídeos prontos ficam com o usuário
+dono de `SAIDA` ou de `VIDEOS` (para escolher outro, `PUID` e `PGID` no `environment` do compose).
+
+Na página:
+1. **Vídeo**: os capítulos da GoPro (`GX01…`, `GX02…`) entram juntos.
+2. **Trilha**: FIT, GPX ou TCX da pasta, enviado pela página ou um passeio do **Strava**. Com o vídeo
+   escolhido, a lista do Strava começa pelos passeios daquele dia e marca os que cobrem o vídeo.
+3. **Sincronia**: palpites de hora do vídeo e ajuste fino. Dá para usar as curvas do giroscópio da
+   GoPro ou digitar a hora de um relógio que aparece no quadro.
+4. **HUD**: modelo, cores e fundo do mapa. "Editar HUD", embaixo da prévia, mostra cada mostrador
+   numa caixa: arraste para mudar de lugar, desmarque para tirar do vídeo, e mude o tamanho e o
+   estilo do selecionado. O layout pode ser exportado para o celular, ou importado de lá.
+5. **Vídeo final**: codificador, resolução e trecho, com progresso e "Cancelar".
+
+A prévia toca o vídeo com o HUD por cima (▶ ou espaço). Para isso, o programa faz uma cópia leve do
+vídeo (1280 px, H.264) em `dados/previas`, uma vez por gravação: uns 20 s para 2 min de 4K com a GPU.
+Enquanto isso, a prévia mostra quadros parados.
+
+**Strava no PC**: serve o mesmo app de API do celular (domínio de retorno `localhost`). Digite o
+Client ID e o Client Secret na página, ou passe `STRAVA_CLIENT_ID` e `STRAVA_CLIENT_SECRET` ao
+compose, e clique em "Conectar ao Strava". O login abre no navegador e volta para
+`http://localhost:8080/strava/callback`. O Client ID/Secret e os tokens ficam em `dados/strava.json`,
+legível só pelo dono; os passeios ficam só na memória.
+
+Abrir a página de outro computador (rodando com `--host 0.0.0.0` ou publicando a porta): ponha o
+nome usado no endereço em `OVERLAY_HOSTS` (ex.: `OVERLAY_HOSTS=servidor`). Sem isso, a página recusa
+o acesso, o que impede que um site qualquer leia a página pelo navegador. O login do Strava só
+volta para `localhost`, a não ser que o domínio de retorno do app de API seja trocado.
+
+**Sem Docker**: precisa de Java 17+ e FFmpeg (no PATH, ou indicado em `FFMPEG`/`FFPROBE`).
+```bash
+./gradlew :pc:overlay-pc:installDist
+B=pc/overlay-pc/build/install/overlay-pc/bin/overlay-pc   # no Windows: overlay-pc.bat
+$B serve --videos ~/Videos/gopro                           # a página, em http://localhost:8080
+$B gpus                                                    # o que funciona: NVENC, QSV, VA-API, AMF, CPU
+$B render --video GX010123.MP4 --track pedal.fit --res 1080 --map ruas
+$B bench --video GX010123.MP4 --track pedal.fit --seconds 60   # compara os aceleradores
+```
+- **Sincronia**: o programa lista os palpites de hora do vídeo; `--start N` escolhe um e `--offset-ms`
+  faz o ajuste fino.
+- **Layout**: o padrão é o modelo "coluna"; `--layout` usa um layout exportado pelo app.
+- **Mapa**: tiles em cache em `OVERLAY_DATA` (padrão `./dados`). O satélite precisa de `MAPTILER_KEY`.
+- **GPU**: a GPU decodifica e codifica. Quando o FFmpeg tem `overlay_cuda` ou `overlay_vaapi`, o HUD
+  também é misturado nela; senão, na CPU, umas 3 vezes mais devagar. No Linux, use o Docker: o FFmpeg
+  da imagem tem esses filtros e o driver da Intel completo. No Windows com NVIDIA, use o Docker
+  Desktop com `compose.nvidia.yml`. Com um vídeo real da GoPro (HEVC de 10 bits), 30 s de 4K levam
+  uns 26 s numa RTX 3050 e uns 34 s numa Iris Xe; em 1080p, uns 8 s na RTX 3050.
+- **Linha de comando no Docker**: `docker compose -f pc/overlay-pc/compose.nvidia.yml run --rm overlay-pc render --video /videos/GX010123.MP4 --track /videos/pedal.fit`.
 
 ## Arquivos gerados
 - `Movies/BikeCam/ride_AAAAMMDD_HHMMSS.mp4` (BikeCam: H.264, com OSD); em partes: `ride_…_02.mp4`, `_03`…

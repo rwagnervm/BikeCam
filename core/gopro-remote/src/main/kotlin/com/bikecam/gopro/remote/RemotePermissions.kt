@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 
-/** Permissões que o GoProBike pede ao abrir: Bluetooth (ou localização até o Android 11) e notificações. */
+/** Permissões que o BikeGoPro pede ao abrir: Bluetooth (ou localização até o Android 11) e notificações. */
 object RemotePermissions {
     fun required(): Array<String> = buildList {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

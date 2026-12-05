@@ -291,7 +291,6 @@ class HudRenderer(private val tiles: TileSource? = null) {
 
         val lat = s.latitude
         val lon = s.longitude
-        var drewTiles = false
         val cxPx = rect.centerX
         val cyPx = rect.centerY
         if (lat != null && lon != null) {
@@ -301,7 +300,7 @@ class HudRenderer(private val tiles: TileSource? = null) {
             val unitsPerPx = MAP_SPAN_M / Mercator.metersPerUnit(lat) / size
             c.save()
             c.clipRoundRect(rect.left, rect.top, rect.right, rect.bottom, radius)
-            drewTiles = drawTiles(c, cx, cy, unitsPerPx, cxPx, cyPx)
+            drawTiles(c, cx, cy, unitsPerPx, cxPx, cyPx)
             if (s.route.count > 1) {
                 trackToPath(s.route, cx, cy, unitsPerPx, cxPx, cyPx)
                 haloStroke(c, path, 0.5f * k, argb(170, WHITE))
@@ -316,16 +315,8 @@ class HudRenderer(private val tiles: TileSource? = null) {
         } else {
             text(c, "SEM GPS", cxPx, cyPx + 1f * k, 2f * k, TextAlign.CENTER)
         }
-        val credit = tiles?.attribution
-        if (drewTiles && credit != null) {
-            val inset = if (p.style == HudStyle.SQUARE) 1f * k else 2.2f * k
-            // No mapa redondo o texto tem de caber na corda do círculo àquela altura; crédito longo encolhe.
-            val dy = (rect.bottom - inset - 0.5f * k) - cyPx
-            val maxW = if (p.style == HudStyle.SQUARE) size - 2f * k else 2f * sqrt(maxOf(0f, radius * radius - dy * dy)) - 1f * k
-            val h = 0.95f * k
-            val w = textWidth(credit, h)
-            text(c, credit, cxPx, rect.bottom - inset, if (w > maxW && w > 0f) h * maxW / w else h, TextAlign.CENTER, WHITE)
-        }
+        // Sem o crédito do mapa ("© OpenStreetMap"…) por enquanto, a pedido; o texto continua em
+        // TileSource.attribution para voltar a desenhá-lo aqui.
     }
 
     /** Desenho da rota inteira, sem fundo: o trecho percorrido cheio, o resto apagado e um ponto na posição atual. */

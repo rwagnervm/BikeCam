@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BikeCam Overlay PC</title>
+<style>
+  :root {
+    --bg: #0f1113; --panel: #181b1f; --line: #2a2f35; --text: #e8eaed; --muted: #9aa0a6;
+    --accent: #ffc107; --accent-text: #1a1400; --ok: #4caf50; --warn: #ff9800; --bad: #ef5350;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(320px, 430px) 1fr; gap: 20px; padding: 20px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin: 0 0 10px; }
+  label { display: block; color: var(--muted); font-size: 13px; margin: 8px 0 4px; }
+  select, input[type=text], input[type=number] {
+    width: 100%; background: #0b0d0f; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; font: inherit;
+  }
+  button { background: #262b31; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #4a525b; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > * { flex: 0 0 auto; }
+  .grow { flex: 1 1 0 !important; min-width: 0; }
+  .info { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .msg { font-size: 13px; margin-top: 8px; }
+  .msg.err { color: var(--bad); } .msg.ok { color: var(--ok); }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); }
+  .pill.FULL { color: var(--ok); border-color: var(--ok); }
+  .pill.PARTIAL { color: var(--warn); border-color: var(--warn); }
+  .pill.NONE { color: var(--bad); border-color: var(--bad); }
+  .nudge { gap: 6px; }
+  .nudge button { padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  .preview { position: sticky; top: 16px; }
+  .frame { background: #000; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; display: grid; place-items: center; position: relative; }
+  .frame > img, .frame > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .frame > #hud { pointer-events: none; }
+  .boxes { position: absolute; inset: 0; }
+  .box { position: absolute; border: 1px dashed rgba(255,255,255,.75); border-radius: 4px; cursor: move; touch-action: none; }
+  .box:hover { border-color: var(--accent); background: rgba(255,193,7,.08); }
+  .box.sel { border: 2px solid var(--accent); background: rgba(255,193,7,.12); }
+  .box span { position: absolute; left: 0; top: -18px; font-size: 11px; background: var(--accent); color: var(--accent-text); padding: 0 4px; border-radius: 3px; white-space: nowrap; display: none; }
+  .box.sel span, .box:hover span { display: block; }
+  .controls { margin-top: 10px; flex-wrap: nowrap; }
+  .controls button { width: 40px; padding: 6px 0; }
+  .wlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px; margin: 8px 0; }
+  .wlist label { display: flex; gap: 6px; align-items: center; margin: 0; color: var(--text); cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+  .wlist label.sel { background: #2f2a12; }
+  .seltools { gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .seltools select { width: auto; }
+  .frame .empty { color: var(--muted); padding: 24px; text-align: center; }
+  .frame .loading { position: absolute; top: 8px; right: 10px; font-size: 12px; color: var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .times { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  progress { width: 100%; height: 10px; accent-color: var(--accent); }
+  a { color: var(--accent); }
+  .hidden { display: none !important; }
+  .acts { display: grid; gap: 6px; margin-top: 8px; max-height: 340px; overflow-y: auto; }
+  .act { text-align: left; display: grid; gap: 2px; padding: 8px 10px; }
+  .act .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .act .meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .act.covers { border-color: var(--accent); }
+  .act.covers .meta::after { content: " · cobre o vídeo"; color: var(--accent); }
+  .act.current { background: #2f2a12; }
+  .link { background: none; border: none; color: var(--accent); padding: 0; text-decoration: underline; }
+  .strava { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>BikeCam Overlay PC</h1>
+  <span class="sub" id="gpu">Detectando a GPU…</span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>1 · Vídeo</h2>
+      <div class="row">
+        <select id="recording" class="grow"></select>
+        <button id="refresh" title="Ler a pasta de novo">↻</button>
+      </div>
+      <div class="info" id="videoHint">Coloque os vídeos na pasta <span id="videosDir"></span>. Os capítulos da GoPro (GX01…, GX02…) entram juntos.</div>
+      <div class="info" id="videoInfo"></div>
+      <div class="msg" id="videoMsg"></div>
+    </section>
+
+    <section>
+      <h2>2 · Trilha</h2>
+      <select id="track"></select>
+      <label for="upload">ou envie um arquivo FIT, GPX ou TCX</label>
+      <input type="file" id="upload" accept=".fit,.gpx,.tcx">
+      <div class="info" id="trackInfo"></div>
+      <div class="msg" id="trackMsg"></div>
+
+      <div class="strava">
+        <label>ou um passeio do Strava</label>
+        <div id="stravaSetup" class="hidden">
+          <div class="info" style="margin-top:0">Crie um app de API em
+            <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a>
+            (domínio de retorno: <b>localhost</b>) e copie o Client ID e o Client Secret.</div>
+          <div class="two">
+            <div><label for="stravaId">Client ID</label><input type="text" id="stravaId" autocomplete="off" inputmode="numeric"></div>
+            <div><label for="stravaSecret">Client Secret</label><input type="text" id="stravaSecret" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <div class="row" style="margin-top:8px"><button id="stravaSave">Salvar</button></div>
+          <div class="info">Ficam em dados/strava.json, só neste computador.</div>
+        </div>
+        <div id="stravaConnect" class="hidden row">
+          <button class="grow" id="stravaLogin">Conectar ao Strava</button>
+          <button class="link" id="stravaForget">trocar o app de API</button>
+        </div>
+        <div id="stravaList" class="hidden">
+          <div class="row">
+            <span class="info grow" id="stravaWho" style="margin-top:0"></span>
+            <button class="link" id="stravaOff">desconectar</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <button id="stravaNear" class="hidden"></button>
+            <button id="stravaReload" title="Buscar de novo">↻</button>
+          </div>
+          <div class="acts" id="stravaItems"></div>
+          <button id="stravaMore" class="hidden" style="margin-top:8px">Mais antigos</button>
+          <div class="info">Os pontos do Strava ficam só na memória do programa, sem cópia em disco.</div>
+        </div>
+        <div class="msg" id="stravaMsg"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3 · Sincronia <span id="coverage" class="pill hidden"></span></h2>
+      <label for="candidate">Hora de início do vídeo</label>
+      <select id="candidate"></select>
+      <label>Ajuste fino: <b id="adjust">0,0 s</b> · início <span id="start">—</span></label>
+      <div class="row nudge">
+        <button data-d="-10000">−10 s</button><button data-d="-1000">−1 s</button><button data-d="-200">−0,2</button>
+        <button data-d="200">+0,2</button><button data-d="1000">+1 s</button><button data-d="10000">+10 s</button>
+        <button id="zero" title="Zerar o ajuste">0</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="gyro">Sincronizar pelo giroscópio</button>
+      </div>
+      <label for="clock">Relógio visível no quadro da prévia (ciclocomputador, celular…)</label>
+      <div class="row">
+        <input type="text" id="clock" class="grow" placeholder="17:16:41">
+        <button id="useClock">Usar</button>
+      </div>
+      <div class="msg" id="syncMsg"></div>
+    </section>
+
+    <section>
+      <h2>4 · HUD</h2>
+      <div class="two">
+        <div><label for="preset">Modelo</label><select id="preset"></select></div>
+        <div><label for="theme">Cores</label><select id="theme"></select></div>
+      </div>
+      <label for="map">Fundo do mini-mapa</label>
+      <select id="map">
+        <option value="STREETS">Ruas (OpenStreetMap)</option>
+        <option value="SATELLITE">Satélite (MapTiler)</option>
+        <option value="NONE">Sem mapa</option>
+      </select>
+      <div class="row" style="margin-top:12px">
+        <button id="editHud2">Editar posições…</button>
+        <button id="layoutClear" class="hidden">Voltar ao modelo</button>
+      </div>
+      <label for="layoutFile">Importar layout exportado pelo app (JSON)</label>
+      <input type="file" id="layoutFile" accept=".json,application/json">
+      <div class="info" id="layoutInfo"></div>
+    </section>
+
+    <section>
+      <h2>5 · Vídeo final</h2>
+      <label for="encoder">Codificador</label>
+      <select id="encoder"></select>
+      <div class="two">
+        <div><label for="res">Resolução</label>
+          <select id="res"><option value="ORIGINAL">Original</option><option value="P2160">4K</option><option value="P1080">1080p</option></select></div>
+        <div><label for="hudFps">HUD por segundo</label>
+          <select id="hudFps"><option>10</option><option>15</option><option>30</option></select></div>
+      </div>
+      <label>Trecho (início e fim, em min:s do vídeo)</label>
+      <div class="row">
+        <input type="text" id="from" class="grow" placeholder="0:00">
+        <button id="fromHere" title="Posição da prévia">◂ prévia</button>
+        <input type="text" id="to" class="grow" placeholder="fim">
+        <button id="toHere" title="Posição da prévia">◂ prévia</button>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="primary grow" id="render">Renderizar</button>
+        <button id="cancel" class="hidden">Cancelar</button>
+      </div>
+      <div id="progressBox" class="hidden" style="margin-top:12px">
+        <progress id="progress" max="1" value="0"></progress>
+        <div class="info" id="progressInfo"></div>
+      </div>
+      <div class="msg" id="renderMsg"></div>
+    </section>
+  </div>
+
+  <div class="preview">
+    <section>
+      <h2>Prévia <span class="info" id="pvInfo" style="text-transform:none;letter-spacing:0;font-weight:normal"></span></h2>
+      <div class="frame" id="frame">
+        <img id="still" class="hidden" alt="">
+        <video id="vid" class="hidden" playsinline preload="auto"></video>
+        <img id="hud" class="hidden" alt="">
+        <div class="boxes hidden" id="boxes"></div>
+        <div class="empty" id="empty">Escolha o vídeo e a trilha.</div>
+        <div class="loading" id="spin"></div>
+      </div>
+      <div class="row controls">
+        <button id="play" title="Tocar (espaço)" disabled>▶</button>
+        <input type="range" id="pos" min="0" max="0" value="0" step="100" class="grow">
+        <button id="mute" title="Som">🔇</button>
+      </div>
+      <div class="times"><span id="posLabel">0:00</span><span id="trackTime"></span><span id="durLabel"></span></div>
+      <div class="row" style="margin-top:10px">
+        <button id="editHud">Editar HUD</button>
+        <span class="info grow" id="editHint" style="margin-top:0"></span>
+      </div>
+      <div id="editor" class="hidden">
+        <div class="wlist" id="wlist"></div>
+        <div class="row seltools hidden" id="seltools">
+          <b id="selName" class="grow"></b>
+          <select id="selStyle" title="Estilo"></select>
+          <button id="smaller" title="Menor">−</button>
+          <span id="selScale" class="info" style="margin:0;min-width:42px;text-align:center"></span>
+          <button id="bigger" title="Maior">+</button>
+          <button id="hideSel" title="Tirar do vídeo (Delete)">Remover</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="resetLayout">Voltar ao modelo</button>
+          <a id="exportLayout" href="/api/layout/export" download>Exportar layout (JSON) para o celular</a>
+        </div>
+      </div>
+      <div class="info">A prévia mostra o mesmo arranjo do vídeo final, em tamanho menor.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null;          // último estado vindo do servidor
+let files = { recordings: [], tracks: [] };
+let previewTimer = null, pollTimer = null, previewSeq = 0;
+
+async function api(path, body, raw) {
+  const opt = body === undefined ? {} : { method: 'POST', body: raw ? body : JSON.stringify(body), headers: { 'X-BikeCam': '1' } };
+  const r = await fetch(path, opt);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+function fmtTime(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+function parseTime(text) {
+  if (!text.trim()) return null;
+  const parts = text.trim().replace(',', '.').split(':').map(Number);
+  if (parts.some(isNaN)) return NaN;
+  return Math.round(parts.reduce((a, v) => a * 60 + v, 0) * 1000);
+}
+function setOptions(sel, items, value) {
+  sel.replaceChildren(...items.map(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; return o; }));
+  if (value !== undefined) sel.value = value;
+}
+function msg(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+async function guard(el, fn) {
+  try { msg(el, ''); await fn(); } catch (e) { msg(el, e.message, 'err'); }
+}
+
+async function loadFiles() {
+  files = await api('/api/files');
+  const recs = files.recordings.map((ch, i) => {
+    const name = ch[0];
+    return [String(i), ch.length > 1 ? `${name}  (+${ch.length - 1} capítulo${ch.length > 2 ? 's' : ''})` : name];
+  });
+  setOptions($('recording'), [['', recs.length ? 'Escolha o vídeo…' : 'Nenhum vídeo na pasta'], ...recs]);
+  setOptions($('track'), [['', files.tracks.length ? 'Escolha a trilha…' : 'Nenhuma trilha na pasta'],
+    ...files.tracks.map(t => [t, t.startsWith('enviado:') ? `${t.slice(8)} (enviado)` : t])]);
+  if (S?.recording) {
+    const i = files.recordings.findIndex(ch => ch[0].endsWith(S.recording.chapters[0]));
+    if (i >= 0) $('recording').value = String(i);
+  }
+  if (S?.track && S.track.format !== 'Strava') { const t = files.tracks.find(t => t.endsWith(S.track.name)); if (t) $('track').value = t; }
+}
+
+function render(s) {
+  S = s;
+  $('videosDir').textContent = s.videosDir;
+  const ver = (s.ffmpeg || '').match(/version (\S+)/);
+  const best = s.encoders && s.encoders[0];
+  $('gpu').textContent = s.encoders
+    ? `FFmpeg ${ver ? ver[1] : '?'} · ${best && !best.label.includes('CPU') ? 'GPU: ' + best.label.replace(/^[^·]+· /, '') : 'sem GPU: só a CPU'}`
+    : 'Detectando a GPU…';
+  if (s.encoders) {
+    const keep = $('encoder').value;
+    setOptions($('encoder'), s.encoders.map(e => [String(e.id), e.label]));
+    if (keep && s.encoders.some(e => String(e.id) === keep)) $('encoder').value = keep;
+  } else {
+    setOptions($('encoder'), [['', 'Detectando…']]);
+  }
+
+  const r = s.recording;
+  $('videoInfo').textContent = r
+    ? `${r.width}×${r.height}, ${r.fps.toFixed(2).replace('.', ',')} quadros/s, ${fmtTime(r.durationMs)}, ${r.codec.toUpperCase()}${r.audio ? ', com áudio' : ''}${r.chapters.length > 1 ? ` · ${r.chapters.length} capítulos` : ''}`
+    : $('videoInfo').textContent;
+  $('videoHint').classList.toggle('hidden', !!r);
+  $('trackInfo').textContent = s.track ? `${s.track.name} (${s.track.format}): ${s.track.start} a ${s.track.end}, ${s.track.distanceKm.toFixed(1).replace('.', ',')} km` : '';
+
+  setOptions($('candidate'), s.candidates.map((c, i) => [String(i), `${c.time} · ${c.label}`]), String(s.candidate));
+  $('candidate').disabled = !s.candidates.length;
+  $('adjust').textContent = `${s.adjustMs >= 0 ? '+' : '−'}${(Math.abs(s.adjustMs) / 1000).toFixed(1).replace('.', ',')} s`;
+  $('start').textContent = s.start || '—';
+  const cov = $('coverage');
+  cov.classList.toggle('hidden', !s.coverage);
+  if (s.coverage) {
+    cov.className = 'pill ' + s.coverage;
+    cov.textContent = { FULL: 'trilha cobre o vídeo', PARTIAL: 'trilha cobre parte', NONE: 'fora da trilha' }[s.coverage];
+  }
+
+  setOptions($('preset'), s.presets.map(p => [p.id, p.label]), s.layout.preset);
+  setOptions($('theme'), [['', 'Do modelo'], ...s.themes.map(t => [t.id, t.label])], s.layout.theme);
+  $('map').value = s.layout.map;
+  $('map').querySelector('option[value=SATELLITE]').disabled = !s.satellite;
+  $('layoutClear').classList.toggle('hidden', !s.layout.custom);
+  $('layoutInfo').textContent = (s.layout.custom ? 'Layout com mudanças (editado ou importado). ' : '') + (s.satellite ? '' : 'Satélite: defina MAPTILER_KEY.');
+  if (!drag) { layoutW = s.layout.widgets.map(w => ({ ...w })); drawEditor(); }
+  updateVideo(s);
+
+  if (r) {
+    const pos = $('pos');
+    if (+pos.max !== r.durationMs) { pos.max = r.durationMs; if (+pos.value > r.durationMs) pos.value = 0; }
+    $('durLabel').textContent = fmtTime(r.durationMs);
+  }
+  updateTimes();
+  renderProgress(s.render);
+  renderStrava(s);
+}
+
+// ---------------- Strava ----------------
+const strava = { near: true, page: 1, list: [], more: false, loadedFor: null, loading: false, drawn: null };
+
+function renderStrava(s) {
+  const st = s.strava;
+  $('stravaSetup').classList.toggle('hidden', st.configured);
+  $('stravaConnect').classList.toggle('hidden', !st.configured || st.connected);
+  $('stravaList').classList.toggle('hidden', !st.connected);
+  $('stravaForget').classList.toggle('hidden', !st.ownApp);
+  if (!st.connected) { strava.list = []; strava.loadedFor = null; strava.drawn = null; $('stravaItems').replaceChildren(); return; }
+  $('stravaWho').textContent = st.athlete ? `Conectado como ${st.athlete}` : 'Conectado';
+  const hasVideo = s.candidates.length > 0;
+  $('stravaNear').classList.toggle('hidden', !hasVideo);
+  $('stravaNear').textContent = strava.near ? 'Mostrar todos os recentes' : 'Só perto da data do vídeo';
+  // Lista de novo quando muda o vídeo (os palpites de data mudam).
+  const key = s.recording ? s.recording.name : '';
+  if (strava.loadedFor !== key && !strava.loading) loadStrava(true);
+  else drawStrava();
+}
+
+async function loadStrava(reset) {
+  if (reset) { strava.page = 1; strava.list = []; }
+  strava.loadedFor = S.recording ? S.recording.name : '';
+  strava.loading = true;
+  msg($('stravaMsg'), 'Buscando os passeios…');
+  try {
+    const near = strava.near && S.candidates.length > 0;
+    const r = await api(`/api/strava/activities?page=${strava.page}&near=${near ? 1 : 0}`);
+    strava.list = reset ? r.activities : strava.list.concat(r.activities);
+    strava.more = r.more;
+    msg($('stravaMsg'), strava.list.length ? '' : (r.near ? 'Nenhum passeio com GPS perto da data do vídeo.' : 'Nenhum passeio com GPS.'));
+  } catch (e) {
+    msg($('stravaMsg'), e.message, 'err');
+  } finally {
+    strava.loading = false;
+  }
+  drawStrava();
+}
+
+function drawStrava() {
+  $('stravaMore').classList.toggle('hidden', !strava.more);
+  const current = S.track && S.track.format === 'Strava' ? S.track.name : null;
+  // O estado chega a cada segundo durante a renderização: só redesenha se algo mudou (mantém a rolagem).
+  const sig = JSON.stringify([current, strava.list.map(a => a.id)]);
+  if (sig === strava.drawn) return;
+  strava.drawn = sig;
+  $('stravaItems').replaceChildren(...strava.list.map(a => {
+    const b = document.createElement('button');
+    b.className = 'act' + (a.covers ? ' covers' : '') + (a.name === current ? ' current' : '');
+    const name = Object.assign(document.createElement('span'), { className: 'name', textContent: a.name });
+    const meta = Object.assign(document.createElement('span'), {
+      className: 'meta',
+      textContent: `${a.start.slice(0, 16)} · ${a.distanceKm.toFixed(1).replace('.', ',')} km · ${fmtTime(a.durationMs)}`,
+    });
+    b.append(name, meta);
+    b.onclick = () => guard($('stravaMsg'), async () => {
+      msg($('stravaMsg'), `Baixando “${a.name}”…`);
+      $('trackInfo').textContent = 'Lendo a trilha do Strava…';
+      $('track').value = '';
+      render(await api('/api/strava/use', { id: a.id }));
+      msg($('stravaMsg'), '');
+      schedulePreview(0);
+    });
+    return b;
+  }));
+}
+
+function renderProgress(t) {
+  const running = t && !t.finished;
+  $('render').disabled = running || !S.recording || !S.track || !S.encoders;
+  $('cancel').classList.toggle('hidden', !running);
+  $('progressBox').classList.toggle('hidden', !t);
+  if (!t) return;
+  $('progress').value = t.progress;
+  const el = $('renderMsg');
+  if (running) {
+    const eta = t.progress > 0.02 ? ` · faltam ~${fmtTime(t.elapsedMs / t.progress - t.elapsedMs)}` : '';
+    $('progressInfo').textContent = `${t.stage} ${Math.round(t.progress * 100)}% · ${fmtTime(t.elapsedMs)}${eta}`;
+    msg(el, '');
+  } else if (t.error) {
+    $('progressInfo').textContent = '';
+    msg(el, t.error, 'err');
+  } else if (t.url) {
+    $('progressInfo').textContent = `${t.width}×${t.height}, ${t.sizeMb.toFixed(0)} MB, ${t.speed.toFixed(2).replace('.', ',')}× do tempo real`;
+    el.className = 'msg ok';
+    el.replaceChildren('Pronto: ', Object.assign(document.createElement('a'), { href: t.url, textContent: t.file }));
+  }
+  const pv = S.previewVideo;
+  if (running || !S.encoders || (pv && !pv.ready && !pv.error)) startPolling(); else stopPolling();
+}
+
+function startPolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(async () => { try { render(await api('/api/state')); } catch (_) {} }, 1000);
+}
+function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
+
+// A prévia tem dois modos: o vídeo leve tocando no navegador com o HUD por cima (quando a cópia
+// está pronta) ou, enquanto isso, um quadro do original com o HUD tirado pelo servidor.
+let vidFor = null, hudBusy = false, hudAgain = false, bounds = {}, hudSize = [0, 0];
+let layoutW = [], selected = null, drag = null, editing = false;
+const vid = $('vid');
+const videoMode = () => vidFor !== null && vidFor === S?.recording?.name;
+
+function updateVideo(s) {
+  const r = s.recording, pv = s.previewVideo;
+  if (r) $('frame').style.aspectRatio = `${r.width} / ${r.height}`;
+  if (!r) { $('pvInfo').textContent = ''; return; }
+  if (pv && pv.ready && vidFor !== r.name) {
+    vidFor = r.name;
+    vid.src = '/api/preview/video?v=' + encodeURIComponent(r.name);
+    vid.currentTime = +$('pos').value / 1000;
+    vid.classList.remove('hidden'); $('hud').classList.remove('hidden'); $('still').classList.add('hidden'); $('empty').classList.add('hidden');
+    $('play').disabled = false;
+    requestHud(false);
+  } else if (!pv || !pv.ready) {
+    if (vidFor && vidFor !== r.name) { vidFor = null; vid.pause(); vid.removeAttribute('src'); vid.load(); vid.classList.add('hidden'); $('hud').classList.add('hidden'); }
+    $('play').disabled = true;
+  }
+  $('pvInfo').textContent = pv && pv.error ? '· sem vídeo para tocar: ' + pv.error
+    : pv && !pv.ready ? `· preparando para tocar ${Math.round(pv.progress * 100)}%` : '';
+}
+
+function schedulePreview(delay = 250) {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => videoMode() ? requestHud(false) : loadPreview(), delay);
+}
+
+/** Quadro do original com o HUD (antes da cópia leve ficar pronta). */
+async function loadPreview() {
+  if (!S?.recording || videoMode()) return;
+  const seq = ++previewSeq;
+  const frame = $('frame');
+  const w = Math.min(1600, Math.round(frame.clientWidth * (window.devicePixelRatio || 1)));
+  $('spin').textContent = 'carregando…';
+  const r = await fetch(`/api/preview?pos=${$('pos').value}&w=${w}`);
+  if (seq !== previewSeq || videoMode()) return;
+  $('spin').textContent = '';
+  if (!r.ok) { $('spin').textContent = (await r.json()).error || 'erro'; return; }
+  const img = $('still');
+  const old = img.src; img.src = URL.createObjectURL(await r.blob()); if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+  img.classList.remove('hidden'); $('empty').classList.add('hidden');
+  // Sem o HUD separado não há retângulos: o editor pede um HUD só para eles.
+  if (editing) requestHud(false, true);
+}
+
+/** Só o HUD (PNG transparente) na posição atual; um pedido por vez, o último vence. */
+async function requestHud(live, boundsOnly = false) {
+  if (!S?.recording) return;
+  if (hudBusy) { hudAgain = live ? 'live' : 'still'; return; }
+  hudBusy = true;
+  const frame = $('frame'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(frame.clientWidth * dpr), h = Math.round(frame.clientHeight * dpr);
+  const pos = videoMode() ? Math.round(vid.currentTime * 1000) : +$('pos').value;
+  try {
+    const r = await fetch('/api/hud', { method: 'POST', headers: { 'X-BikeCam': '1' },
+      body: JSON.stringify({ pos, w, h, live, layout: drag ? { widgets: layoutW } : undefined }) });
+    if (r.ok) {
+      bounds = JSON.parse(r.headers.get('X-Hud-Bounds') || '{}'); hudSize = [w, h];
+      if (!boundsOnly || videoMode()) {
+        const img = $('hud'), old = img.src;
+        img.src = URL.createObjectURL(await r.blob()); if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+        if (!videoMode()) img.classList.remove('hidden');
+      }
+      drawBoxes();
+    }
+  } catch (_) {}
+  hudBusy = false;
+  if (hudAgain) { const l = hudAgain === 'live'; hudAgain = false; requestHud(l); }
+}
+
+function playTick() {
+  if (vid.paused) return;
+  $('pos').value = Math.round(vid.currentTime * 1000); updateTimes();
+  requestHud(true);
+  requestAnimationFrame(playTick);
+}
+vid.addEventListener('play', () => { $('play').textContent = '❚❚'; requestAnimationFrame(playTick); });
+vid.addEventListener('pause', () => { $('play').textContent = '▶'; requestHud(false); });
+vid.addEventListener('ended', () => { $('play').textContent = '▶'; });
+vid.addEventListener('seeked', () => { if (vid.paused) requestHud(false); });
+vid.muted = true;
+$('play').onclick = () => { if (vid.paused) vid.play(); else vid.pause(); };
+$('mute').onclick = () => { vid.muted = !vid.muted; $('mute').textContent = vid.muted ? '🔇' : '🔊'; };
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, select, textarea')) return;
+  if (e.code === 'Space' && videoMode()) { e.preventDefault(); $('play').click(); }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && editing && selected) { e.preventDefault(); setWidget(selected, { enabled: false }); }
+  if (editing && selected && e.key.startsWith('Arrow')) {
+    e.preventDefault();
+    const w = layoutW.find(w => w.widget === selected), d = e.shiftKey ? 0.02 : 0.005;
+    const dx = e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0, dy = e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0;
+    setWidget(selected, { x: Math.min(1, Math.max(0, w.x + dx)), y: Math.min(1, Math.max(0, w.y + dy)) });
+  }
+});
+
+// ---------------- Editor do HUD ----------------
+function setEditing(on) {
+  editing = on;
+  $('editor').classList.toggle('hidden', !on);
+  $('boxes').classList.toggle('hidden', !on);
+  $('editHud').textContent = on ? 'Concluir edição' : 'Editar HUD';
+  $('editHint').textContent = on ? 'Arraste os mostradores; setas ajustam, Delete remove.' : '';
+  if (on) { vid.pause(); selected = null; drawEditor(); requestHud(false, true); }
+  if (on) $('frame').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+$('editHud').onclick = () => setEditing(!editing);
+$('editHud2').onclick = () => setEditing(true);
+
+function drawBoxes() {
+  const box = $('boxes');
+  if (!editing) { box.replaceChildren(); return; }
+  if (drag) return;  // redesenhar tiraria do lugar a caixa que está sendo arrastada
+  const [w, h] = hudSize;
+  box.replaceChildren(...Object.entries(bounds).map(([id, r]) => {
+    const d = document.createElement('div');
+    d.className = 'box' + (id === selected ? ' sel' : '');
+    Object.assign(d.style, { left: `${r[0] / w * 100}%`, top: `${r[1] / h * 100}%`, width: `${(r[2] - r[0]) / w * 100}%`, height: `${(r[3] - r[1]) / h * 100}%` });
+    d.dataset.widget = id;
+    d.append(Object.assign(document.createElement('span'), { textContent: layoutW.find(x => x.widget === id)?.label || id }));
+    d.onpointerdown = (e) => startDrag(e, id, d);
+    return d;
+  }));
+}
+
+function startDrag(e, id, el) {
+  e.preventDefault();
+  selected = id; drawEditor();
+  document.querySelectorAll('.box').forEach(b => b.classList.toggle('sel', b === el));
+  const w = layoutW.find(x => x.widget === id), frame = $('frame').getBoundingClientRect();
+  drag = { id, x0: e.clientX, y0: e.clientY, wx: w.x, wy: w.y, left: el.offsetLeft, top: el.offsetTop, moved: false };
+  el.setPointerCapture(e.pointerId);
+  el.onpointermove = (ev) => {
+    const dx = ev.clientX - drag.x0, dy = ev.clientY - drag.y0;
+    if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
+    w.x = Math.min(1, Math.max(0, drag.wx + dx / frame.width));
+    w.y = Math.min(1, Math.max(0, drag.wy + dy / frame.height));
+    el.style.left = `${drag.left + dx}px`; el.style.top = `${drag.top + dy}px`;
+    requestHud(true);
+  };
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = async () => {
+    el.onpointermove = el.onpointerup = el.onpointercancel = el.onlostpointercapture = null;
+    if (!drag) return;
+    const moved = drag.moved; drag = null;
+    if (moved) await saveLayout(); else drawBoxes();
+  };
+}
+
+function setWidget(id, change) {
+  Object.assign(layoutW.find(w => w.widget === id), change);
+  if (change.enabled === false && selected === id) selected = null;
+  saveLayout();
+}
+
+async function saveLayout() {
+  await guard($('layoutInfo'), async () => {
+    render(await api('/api/layout/edit', { widgets: layoutW.map(({ widget, enabled, x, y, scale, style }) => ({ widget, enabled, x, y, scale, style })) }));
+  });
+  videoMode() ? requestHud(false) : loadPreview();
+}
+
+function drawEditor() {
+  if (!editing) return;
+  $('wlist').replaceChildren(...layoutW.map(w => {
+    const l = document.createElement('label');
+    l.className = w.widget === selected ? 'sel' : '';
+    const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: w.enabled });
+    cb.onchange = () => { if (cb.checked) selected = w.widget; setWidget(w.widget, { enabled: cb.checked }); };
+    l.append(cb, w.label);
+    l.onclick = (e) => { if (e.target === cb || !w.enabled) return; e.preventDefault(); selected = w.widget; drawEditor(); drawBoxes(); };
+    return l;
+  }));
+  const w = layoutW.find(x => x.widget === selected && x.enabled);
+  $('seltools').classList.toggle('hidden', !w);
+  if (!w) return;
+  $('selName').textContent = w.label;
+  setOptions($('selStyle'), w.styles.map(st => [st.id, st.label]), w.style);
+  $('selStyle').disabled = w.styles.length < 2;
+  $('selScale').textContent = Math.round(w.scale * 100) + '%';
+}
+const stepScale = (v, d) => Math.min(2.5, Math.max(0.5, Math.round((v + d) * 10) / 10));
+$('selStyle').onchange = () => setWidget(selected, { style: $('selStyle').value });
+$('smaller').onclick = () => { const w = layoutW.find(x => x.widget === selected); setWidget(selected, { scale: stepScale(w.scale, -0.1) }); };
+$('bigger').onclick = () => { const w = layoutW.find(x => x.widget === selected); setWidget(selected, { scale: stepScale(w.scale, 0.1) }); };
+$('hideSel').onclick = () => setWidget(selected, { enabled: false });
+async function resetLayout() {
+  if (!confirm('Descartar as mudanças e voltar ao modelo?')) return;
+  await guard($('layoutInfo'), async () => render(await api('/api/layout/reset', {})));
+  selected = null; schedulePreview(0);
+}
+$('resetLayout').onclick = resetLayout;
+function updateTimes() {
+  const p = +$('pos').value;
+  $('posLabel').textContent = fmtTime(p);
+  $('trackTime').textContent = S?.startEpochMs ? new Date(S.startEpochMs + p).toLocaleTimeString('pt-BR') + ' na trilha' : '';
+}
+
+// ---------------- Eventos ----------------
+$('refresh').onclick = () => guard($('renderMsg'), loadFiles);
+$('recording').onchange = () => guard($('videoMsg'), async () => {
+  const i = $('recording').value; if (i === '') return;
+  $('videoInfo').textContent = 'Lendo o vídeo…';
+  try { render(await api('/api/video', { chapters: files.recordings[+i] })); }
+  catch (e) { $('videoInfo').textContent = ''; throw e; }
+  $('pos').value = 0; updateTimes(); schedulePreview(0);
+});
+// Troca de trilha (da pasta ou enviada): o erro aparece no próprio passo 2.
+function loadTrack(waiting, request) {
+  return guard($('trackMsg'), async () => {
+    $('trackInfo').textContent = waiting;
+    try { render(await request()); }
+    catch (e) { render(S); throw e; }
+    schedulePreview(0);
+  });
+}
+$('track').onchange = () => {
+  if ($('track').value) loadTrack('Lendo a trilha…', () => api('/api/track', { path: $('track').value }));
+};
+$('upload').onchange = async () => {
+  const f = $('upload').files[0]; if (!f) return;
+  await loadTrack('Enviando…', async () => api('/api/track/upload?name=' + encodeURIComponent(f.name), await f.arrayBuffer(), true));
+  $('upload').value = '';  // permite enviar o mesmo arquivo de novo
+  await loadFiles().catch(() => {});
+};
+$('candidate').onchange = () => guard($('syncMsg'), async () => { render(await api('/api/sync', { candidate: +$('candidate').value, adjustMs: 0 })); schedulePreview(0); });
+document.querySelectorAll('.nudge button[data-d]').forEach(b => b.onclick = () => guard($('syncMsg'), async () => {
+  render(await api('/api/sync', { adjustMs: S.adjustMs + +b.dataset.d })); schedulePreview(150);
+}));
+$('zero').onclick = () => guard($('syncMsg'), async () => { render(await api('/api/sync', { adjustMs: 0 })); schedulePreview(0); });
+$('gyro').onclick = () => guard($('syncMsg'), async () => {
+  $('gyro').disabled = true; msg($('syncMsg'), 'Lendo o giroscópio do vídeo…');
+  try { const s = await api('/api/sync/gyro', {}); render(s); msg($('syncMsg'), s.message); schedulePreview(0); }
+  finally { $('gyro').disabled = false; }
+});
+$('useClock').onclick = () => guard($('syncMsg'), async () => {
+  const s = await api('/api/sync/clock', { text: $('clock').value, positionMs: +$('pos').value });
+  render(s); msg($('syncMsg'), s.message); schedulePreview(0);
+});
+function sendLayout() {
+  return guard($('layoutInfo'), async () => {
+    render(await api('/api/layout', { preset: $('preset').value, theme: $('theme').value, map: $('map').value }));
+    schedulePreview(0);
+  });
+}
+$('preset').onchange = () => {
+  if (S.layout.custom && !confirm('Trocar o modelo descarta as mudanças feitas no editor. Continuar?')) { $('preset').value = S.layout.preset; return; }
+  sendLayout();
+};
+$('theme').onchange = () => sendLayout();
+$('map').onchange = () => sendLayout();
+$('layoutFile').onchange = () => guard($('layoutInfo'), async () => {
+  const f = $('layoutFile').files[0]; if (!f) return;
+  render(await api('/api/layout/import', { json: await f.text() }));
+  $('layoutFile').value = ''; schedulePreview(0);
+});
+$('layoutClear').onclick = resetLayout;
+$('pos').oninput = () => {
+  updateTimes();
+  if (videoMode()) { vid.currentTime = +$('pos').value / 1000; } else schedulePreview();
+};
+$('fromHere').onclick = () => { $('from').value = fmtTime(+$('pos').value); };
+$('toHere').onclick = () => { $('to').value = fmtTime(+$('pos').value); };
+$('render').onclick = () => guard($('renderMsg'), async () => {
+  const from = parseTime($('from').value), to = parseTime($('to').value);
+  if (Number.isNaN(from) || Number.isNaN(to)) throw new Error('Trecho: use min:s, como 1:30.');
+  render(await api('/api/render', {
+    encoder: +$('encoder').value, res: $('res').value, hudFps: +$('hudFps').value,
+    fromMs: from ?? 0, toMs: to ?? S.recording.durationMs,
+  }));
+});
+$('cancel').onclick = () => guard($('renderMsg'), async () => render(await api('/api/render/cancel', {})));
+window.addEventListener('resize', () => schedulePreview(400));
+$('stravaSave').onclick = () => guard($('stravaMsg'), async () => {
+  render(await api('/api/strava/app', { clientId: $('stravaId').value, clientSecret: $('stravaSecret').value }));
+  $('stravaSecret').value = '';
+});
+$('stravaLogin').onclick = () => { location.href = '/strava/login'; };
+$('stravaForget').onclick = () => guard($('stravaMsg'), async () => render(await api('/api/strava/forget', {})));
+$('stravaOff').onclick = () => guard($('stravaMsg'), async () => render(await api('/api/strava/disconnect', {})));
+$('stravaNear').onclick = () => { strava.near = !strava.near; loadStrava(true); };
+$('stravaReload').onclick = () => loadStrava(true);
+$('stravaMore').onclick = () => { strava.page++; loadStrava(false); };
+
+(async () => {
+  try {
+    // Volta do login no Strava: /?strava=ok ou /?strava=<erro>.
+    const back = new URLSearchParams(location.search).get('strava');
+    if (back !== null) history.replaceState(null, '', '/');
+    render(await api('/api/state'));
+    if (back && back !== 'ok') msg($('stravaMsg'), back, 'err');
+    await loadFiles();
+    if (S.recording) schedulePreview(0);
+  } catch (e) { msg($('renderMsg'), e.message, 'err'); }
+})();
+</script>
+</body>
+</html>

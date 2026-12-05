@@ -69,11 +69,16 @@ class GoProRemote(context: Context) {
         if (_connectWanted.value) controller.use(d) else connect()
     }
 
-    /** Conecta à câmera salva (acerta a hora ao conectar) e mantém a conexão pelo serviço. */
+    /**
+     * Conecta à câmera salva (acerta a hora ao conectar) e mantém a conexão pelo serviço. Se já
+     * estava querendo a conexão e ela caiu, tenta de novo na hora, sem esperar a próxima tentativa.
+     */
     fun connect() {
         val d = _saved.value ?: return
+        val already = _connectWanted.value
         _connectWanted.value = true
         controller.use(d)
+        if (already) controller.retryNow()
         ContextCompat.startForegroundService(app, Intent(app, GoProRemoteService::class.java))
     }
 

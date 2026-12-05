@@ -90,6 +90,7 @@ class HudRendererJvmTest {
         val c = FakeCanvas()
         HudRenderer(tiles).draw(c, 1920f, 1080f, snapshot, HudPreset.COLUMN.live(MountOrientation.LANDSCAPE))
         assertTrue("mini-mapa sem tiles", c.tiles > 0)
-        assertTrue("© OpenStreetMap" in c.texts)
+        // O crédito do mapa está desligado por enquanto (pedido do usuário).
+        assertTrue(c.texts.toString(), c.texts.none { "OpenStreetMap" in it || "MapTiler" in it })
     }
 }
