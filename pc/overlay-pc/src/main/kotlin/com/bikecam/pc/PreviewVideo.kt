@@ -115,7 +115,7 @@ class PreviewVideo(private val dir: File) {
     private fun even(v: Double) = (v / 2).toInt() * 2
 
     private fun key(r: Recording): String {
-        val md = MessageDigest.getInstance("SHA-1")
+        val md = MessageDigest.getInstance("SHA-256")
         r.chapters.forEach { md.update("${it.absolutePath}|${it.length()}|${it.lastModified()};".toByteArray()) }
         md.update("v$LONG_SIDE".toByteArray())
         return r.name.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40) + "_" + md.digest().take(6).joinToString("") { "%02x".format(it) }

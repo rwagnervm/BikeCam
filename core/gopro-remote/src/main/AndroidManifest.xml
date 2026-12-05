@@ -10,7 +10,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <application>
+    <application
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false">
         <service
             android:name="com.bikecam.gopro.remote.GoProRemoteService"
             android:exported="false"

@@ -22,18 +22,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # O token em si só vai para a etapa do Sonar; as outras só sabem se ele existe.
+      TEM_SONAR: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # o Sonar usa o histórico para saber o que é código novo
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Testes e cobertura
         run: ./gradlew test koverXmlReport --continue
@@ -43,18 +44,20 @@ jobs:
 
       - name: Enviar SARIF do detekt
         if: ${{ !cancelled() && hashFiles('build/reports/detekt/merge.sarif') != '' }}
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: build/reports/detekt/merge.sarif
           category: detekt
 
       - name: SonarCloud
-        if: ${{ !cancelled() && env.SONAR_TOKEN != '' }}
+        if: ${{ !cancelled() && env.TEM_SONAR == 'true' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: ./gradlew sonar
 
       - name: Relatórios
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: relatorios
           path: |
