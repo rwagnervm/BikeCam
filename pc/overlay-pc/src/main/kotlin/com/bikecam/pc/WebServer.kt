@@ -53,6 +53,16 @@ class WebServer(private val ws: Workspace, private val strava: PcStrava, host: S
     private val renderThread = Executors.newSingleThreadExecutor { r -> Thread(r, "overlay-pc-render").apply { isDaemon = true } }
     private val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss").withZone(ws.zone)
 
+    /** Porta em uso (útil quando se pede a 0). */
+    val port: Int get() = server.address.port
+
+    fun stop() {
+        task?.control?.cancel()
+        server.stop(0)
+        (server.executor as? java.util.concurrent.ExecutorService)?.shutdown()
+        renderThread.shutdown()
+    }
+
     fun start() {
         // A detecção codifica alguns quadros com cada acelerador: leva alguns segundos.
         Thread {

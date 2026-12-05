@@ -29,3 +29,8 @@ dependencies {
     runtimeOnly(libs.skiko.runtime.windows.x64)
     testImplementation(libs.junit)
 }
+
+// Os testes não podem deixar cache nem tokens na pasta do projeto.
+tasks.test {
+    environment("OVERLAY_DATA", layout.buildDirectory.dir("test-dados").get().asFile.path)
+}

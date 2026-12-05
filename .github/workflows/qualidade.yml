@@ -36,6 +36,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
+      - name: FFmpeg (os testes do Overlay PC geram e renderizam vídeos curtos)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Testes e cobertura
         run: ./gradlew test koverXmlReport --continue
 

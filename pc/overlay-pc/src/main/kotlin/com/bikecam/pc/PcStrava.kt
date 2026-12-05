@@ -23,7 +23,13 @@ import java.util.UUID
  * STRAVA_CLIENT_SECRET. Ele e os tokens ficam em `dados/strava.json`, legível só pelo dono; as
  * atividades e os pontos ficam só na memória, porque as regras da API limitam guardar os dados.
  */
-class PcStrava(dataDir: File, private val env: Pair<String?, String?> = System.getenv("STRAVA_CLIENT_ID") to System.getenv("STRAVA_CLIENT_SECRET")) {
+class PcStrava(
+    dataDir: File,
+    private val env: Pair<String?, String?> = System.getenv("STRAVA_CLIENT_ID") to System.getenv("STRAVA_CLIENT_SECRET"),
+    /** Endereço do Strava; os testes apontam para um servidor local. */
+    private val site: String = "https://www.strava.com",
+) {
+    private val apiBase = "$site/api/v3"
     private val file = File(dataDir, "strava.json")
     private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NORMAL).build()
     private var saved: JSONObject = runCatching { JSONObject(file.readText()) }.getOrElse { JSONObject() }
@@ -69,7 +75,7 @@ class PcStrava(dataDir: File, private val env: Pair<String?, String?> = System.g
         val (id, _) = app() ?: throw IllegalArgumentException("Falta o Client ID/Secret do Strava")
         val state = UUID.randomUUID().toString()
         loginState = state
-        return "https://www.strava.com/oauth/authorize?" + form(
+        return "$site/oauth/authorize?" + form(
             "client_id" to id, "redirect_uri" to redirect, "response_type" to "code",
             "approval_prompt" to "auto", "scope" to SCOPE, "state" to state,
         )
@@ -94,7 +100,7 @@ class PcStrava(dataDir: File, private val env: Pair<String?, String?> = System.g
     /** Revoga o acesso no Strava (se der) e apaga os tokens daqui. */
     fun disconnect() {
         if (synchronized(this) { saved.has(REFRESH) }) {
-            runCatching { request(post("https://www.strava.com/oauth/deauthorize", emptyMap(), accessToken())) }
+            runCatching { request(post("$site/oauth/deauthorize", emptyMap(), accessToken())) }
         }
         synchronized(this) {
             clearTokens()
@@ -127,7 +133,8 @@ class PcStrava(dataDir: File, private val env: Pair<String?, String?> = System.g
     // ---------------- Tokens ----------------
 
     private fun api(path: String): String = request(
-        HttpRequest.newBuilder(URI.create(API + path)).timeout(TIMEOUT).header("Authorization", "Bearer ${accessToken()}").GET().build(),
+        HttpRequest.newBuilder(URI.create(apiBase + path)).timeout(TIMEOUT)
+            .header("Authorization", "Bearer ${accessToken()}").GET().build(),
     )
 
     @Synchronized
@@ -152,7 +159,7 @@ class PcStrava(dataDir: File, private val env: Pair<String?, String?> = System.g
 
     private fun tokenRequest(vararg params: Pair<String, String>): String {
         val (id, secret) = synchronized(this) { app() } ?: throw IOException("Falta o Client ID/Secret do Strava")
-        return request(post("$API/oauth/token", mapOf("client_id" to id, "client_secret" to secret) + params))
+        return request(post("$apiBase/oauth/token", mapOf("client_id" to id, "client_secret" to secret) + params))
     }
 
     private fun app(): Pair<String, String>? = ownApp() ?: envApp()
@@ -221,7 +228,6 @@ class PcStrava(dataDir: File, private val env: Pair<String?, String?> = System.g
 
     companion object {
         const val PAGE_SIZE = 30
-        private const val API = "https://www.strava.com/api/v3"
         private const val SCOPE = "read,activity:read_all"
         private const val EXPIRY_SKEW_SEC = 120L
         private val TIMEOUT = Duration.ofSeconds(30)
