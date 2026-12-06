@@ -1,0 +1,47 @@
+# Pull requests semanais com versões novas: bibliotecas e plugins (gradle/libs.versions.toml),
+# Gradle wrapper e actions do CI. Os alertas de vulnerabilidade usam o grafo enviado por
+# .github/workflows/dependencias.yml.
+version: 2
+
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "09:00"
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    # Um PR por família: versões da mesma família costumam precisar subir juntas.
+    # A ordem importa: cada dependência entra no primeiro grupo que combinar.
+    groups:
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+      android-gradle-plugin:
+        patterns:
+          - "com.android.*"
+      androidx:
+        patterns:
+          - "androidx.*"
+        update-types: [minor, patch]
+      qualidade:
+        patterns:
+          - "dev.detekt*"
+          - "org.jetbrains.kotlinx.kover*"
+          - "org.sonarqube*"
+      skiko:
+        patterns:
+          - "org.jetbrains.skiko:*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "09:00"
+      timezone: America/Sao_Paulo
+    groups:
+      actions:
+        patterns:
+          - "*"

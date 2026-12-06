@@ -1,0 +1,30 @@
+# Envia ao GitHub o grafo completo de dependências (inclusive as transitivas), que o GitHub não
+# consegue calcular só lendo os arquivos do Gradle. É a base dos alertas do Dependabot
+# (Insights → Dependency graph e Security → Dependabot).
+name: Dependências
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # exigido pela API de envio de dependências
+
+concurrency:
+  group: dependencias-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  grafo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1

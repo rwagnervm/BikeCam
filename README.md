@@ -56,6 +56,13 @@ o detekt e a cobertura em cada push e pull request. Os problemas aparecem na aba
 scanning. Com o segredo `SONAR_TOKEN` no repositório, o resultado também vai ao
 [SonarCloud](https://sonarcloud.io/project/overview?id=rwagnervm_BikeCam) (`./gradlew sonar`).
 
+### Dependências
+O Dependabot ([.github/dependabot.yml](.github/dependabot.yml)) abre pull requests aos sábados com
+versões novas das bibliotecas, dos plugins, do Gradle wrapper e das actions. O workflow
+[dependencias.yml](.github/workflows/dependencias.yml) envia o grafo de dependências ao GitHub a cada
+push na `main`, para os alertas de vulnerabilidade cobrirem também as transitivas (os alertas precisam
+estar ligados em Settings → Advanced Security).
+
 O código compartilhado fica em `core/`: módulos Kotlin/JVM, sem Android, que também servirão ao app de
 computador, e bibliotecas Android usadas pelos apps (ver [docs/plano-divisao.md](docs/plano-divisao.md)):
 
