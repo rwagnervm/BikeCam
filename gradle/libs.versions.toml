@@ -20,7 +20,7 @@ wearOngoing = "1.0.0"
 skiko = "0.156.1"
 detekt = "2.0.0-alpha.7"
 kover = "0.9.11"
-sonarqube = "7.2.0.6526"
+sonarqube = "7.6.0.18749"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
