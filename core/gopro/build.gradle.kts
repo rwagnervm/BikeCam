@@ -1,6 +1,6 @@
 // Protocolo Open GoPro (BLE e HTTP) e nomes dos arquivos da câmera, sem Android.
 plugins {
-    id("org.jetbrains.kotlin.jvm") // sem versão: vem do mesmo plugin Kotlin do Android (build raiz)
+    id("org.jetbrains.kotlin.jvm") // sem versão: o plugin Kotlin já está na build raiz
 }
 
 kotlin {

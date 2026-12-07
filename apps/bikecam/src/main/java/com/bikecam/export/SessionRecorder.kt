@@ -35,7 +35,7 @@ class SessionRecorder(
     private val lock = Any()
     private var closed = false
 
-    fun onSnapshot(s: TelemetrySnapshot) = synchronized(lock) {
+    fun onSnapshot(s: TelemetrySnapshot): Unit = synchronized(lock) {
         if (closed || s.epochMs < videoStartEpochMs) return
         lastEpochMs = s.epochMs
         movingTimeMs = s.movingTimeMs

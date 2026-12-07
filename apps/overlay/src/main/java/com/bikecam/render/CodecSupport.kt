@@ -15,7 +15,8 @@ object CodecSupport {
             info.isEncoder == encoder &&
                 info.supportedTypes.any { it.equals(mime, ignoreCase = true) } &&
                 runCatching {
-                    val caps = info.getCapabilitiesForType(mime).videoCapabilities
+                    // Nulo quando o codec não é de vídeo.
+                    val caps = info.getCapabilitiesForType(mime).videoCapabilities ?: return@runCatching false
                     // Vídeo em retrato chega ao codec deitado (a rotação fica nos metadados).
                     caps.isSizeSupported(width, height) || caps.isSizeSupported(height, width)
                 }.getOrDefault(false)

@@ -1,6 +1,6 @@
 // Metadados MP4/GPMF, sincronia vídeo × trilha e linha do tempo da renderização.
 plugins {
-    id("org.jetbrains.kotlin.jvm") // sem versão: vem do mesmo plugin Kotlin do Android (build raiz)
+    id("org.jetbrains.kotlin.jvm") // sem versão: o plugin Kotlin já está na build raiz
 }
 
 kotlin {

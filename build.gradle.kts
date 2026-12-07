@@ -4,7 +4,7 @@ import dev.detekt.gradle.report.ReportMergeTask
 
 plugins {
     alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.detekt)
     alias(libs.plugins.kover)
@@ -23,7 +23,7 @@ val jvmModules = listOf(
 )
 
 // Junta os SARIF de todos os módulos num só, enviado ao GitHub pelo CI.
-val detektSarifMerge by tasks.registering(ReportMergeTask::class) {
+val detektSarifMerge = tasks.register<ReportMergeTask>("detektSarifMerge") {
     output.set(layout.buildDirectory.file("reports/detekt/merge.sarif"))
 }
 

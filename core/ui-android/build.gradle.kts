@@ -1,13 +1,14 @@
 // Componentes Compose comuns aos apps: telas de ajustes, editor genérico de layout do HUD, permissões.
 plugins {
     id("com.android.library") // sem versão: o plugin do Android já está na build raiz
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "com.bikecam.ui.common"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         minSdk = 26
