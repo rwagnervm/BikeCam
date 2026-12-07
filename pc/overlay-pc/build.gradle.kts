@@ -1,7 +1,7 @@
 // BikeCam Overlay no computador: o HUD desenhado pelo Skia (Skiko) e o vídeo pelo FFmpeg, com a GPU
 // quando houver. Reaproveita os módulos JVM de core/ (trilha, sincronia, desenho do HUD).
 plugins {
-    id("org.jetbrains.kotlin.jvm") // sem versão: vem do mesmo plugin Kotlin do Android (build raiz)
+    id("org.jetbrains.kotlin.jvm") // sem versão: o plugin Kotlin já está na build raiz
     application
 }
 

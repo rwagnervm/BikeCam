@@ -2,12 +2,13 @@
 // primeiro plano, câmera salva, comandos com vibração e notificação.
 plugins {
     id("com.android.library") // sem versão: o plugin do Android já está na build raiz
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "com.bikecam.gopro.remote"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         minSdk = 26

@@ -1,12 +1,13 @@
 // GoPro no Android: Bluetooth (comandos, hora, status), Wi-Fi da câmera e liveview.
 plugins {
     id("com.android.library") // sem versão: o plugin do Android já está na build raiz
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "com.bikecam.gopro.android"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         minSdk = 26
