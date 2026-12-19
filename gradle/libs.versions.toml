@@ -18,7 +18,7 @@ json = "20260814"
 wearCompose = "1.7.2"
 wearOngoing = "1.1.1"
 skiko = "0.156.1"
-detekt = "2.0.0-alpha.7"
+detekt = "2.0.0-alpha.8"
 kover = "0.9.11"
 sonarqube = "7.6.0.18749"
 
